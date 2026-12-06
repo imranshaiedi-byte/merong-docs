@@ -81,8 +81,8 @@ test("opens the Android share sheet with the file panel's local URI and MIME typ
 });
 
 test("workspace preview and external opening reject paths and symlinks outside the selected root", async () => {
-  const folder = await mkdtemp(join(tmpdir(), "omni-path-"));
-  const outside = await mkdtemp(join(tmpdir(), "omni-outside-"));
+  const folder = await mkdtemp(join(tmpdir(), "merong-path-"));
+  const outside = await mkdtemp(join(tmpdir(), "merong-outside-"));
   try {
     const secret = join(outside, "outside.pdf");
     await writeFile(secret, "outside");
@@ -98,7 +98,7 @@ test("workspace preview and external opening reject paths and symlinks outside t
 
 test("passes the original path to the system opener without Electron daemon flags",
   { skip: process.platform !== "linux" }, async () => {
-    const folder = await mkdtemp(join(tmpdir(), "omni-opener-"));
+    const folder = await mkdtemp(join(tmpdir(), "merong-opener-"));
     const originalEnv = process.env;
     try {
       const filename = "中文 [rep] $1.pdf";
@@ -108,10 +108,10 @@ test("passes the original path to the system opener without Electron daemon flag
       await writeFile(join(folder, "gio"), [
         "#!/bin/sh",
         '[ -z "$ELECTRON_RUN_AS_NODE" ] && [ -z "$PASEO_DESKTOP_MANAGED" ] && [ "$1" = open ] || exit 1',
-        'printf "%s" "$2" > "$OMNI_TEST_OPENER_TRACE"',
+        'printf "%s" "$2" > "$MERONG_TEST_OPENER_TRACE"',
       ].join("\n"), { mode: 0o700 });
       process.env = {
-        ...originalEnv, PATH: folder, ELECTRON_RUN_AS_NODE: "1", PASEO_DESKTOP_MANAGED: "1", OMNI_TEST_OPENER_TRACE: trace,
+        ...originalEnv, PATH: folder, ELECTRON_RUN_AS_NODE: "1", PASEO_DESKTOP_MANAGED: "1", MERONG_TEST_OPENER_TRACE: trace,
       };
       await openWithDefaultApp(folder, filename);
       assert.equal(await readFile(trace, "utf8"), target);
@@ -236,7 +236,7 @@ test("keeps a scrolled Excel cell under the wheel pointer with frozen tracks and
 });
 
 test("reads Markdown larger than 1 MiB in sections without splitting formulas or changing source links", async () => {
-  const folder = await mkdtemp(join(tmpdir(), "omni-markdown-"));
+  const folder = await mkdtemp(join(tmpdir(), "merong-markdown-"));
   try {
     const directory = join(folder, "notes");
     await mkdir(directory);
@@ -262,7 +262,7 @@ test("reads Markdown larger than 1 MiB in sections without splitting formulas or
 });
 
 test("continues a long Markdown table without changing its source or the blocks after it", async () => {
-  const folder = await mkdtemp(join(tmpdir(), "omni-markdown-table-"));
+  const folder = await mkdtemp(join(tmpdir(), "merong-markdown-table-"));
   const path = join(folder, "table.md");
   const header = "| Station | Reading |\n| --- | --- |\n";
   const rows = Array.from({ length: 1700 }, (_, index) => `| Station ${index} | 水位 $x^2$ ${"observed ".repeat(7)}|\n`);
@@ -301,7 +301,7 @@ test("continues a long Markdown table without changing its source or the blocks 
 });
 
 test("renders formula pixels and selects pages in a PDF larger than 1 MiB using the packaged worker", async () => {
-  const folder = await mkdtemp(join(tmpdir(), "omni-render-"));
+  const folder = await mkdtemp(join(tmpdir(), "merong-render-"));
   const engine = createEngine();
   try {
     const pdf = makeLargePdf();
@@ -334,7 +334,7 @@ test("renders formula pixels and selects pages in a PDF larger than 1 MiB using 
 });
 
 test("reuses page layouts and rendered pages across documents and refreshes edited files", async () => {
-  const folder = await mkdtemp(join(tmpdir(), "omni-page-cache-"));
+  const folder = await mkdtemp(join(tmpdir(), "merong-page-cache-"));
   const document = makeLargePdf();
   const path = join(folder, "report.pdf");
   try {
@@ -364,7 +364,7 @@ test("reuses page layouts and rendered pages across documents and refreshes edit
 });
 
 test("parses OOXML .rels and XML parts with a leading UTF-8 BOM for formatted Office previews", async () => {
-  const folder = await mkdtemp(join(tmpdir(), "omni-ooxml-bom-"));
+  const folder = await mkdtemp(join(tmpdir(), "merong-ooxml-bom-"));
   const engine = createEngine();
   const office = createOfficePreview(engine);
   const withBom = (xml: string) => Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), strToU8(xml)]);
@@ -461,12 +461,12 @@ test("resolves cross-platform system font candidates and embeds serif/bold faces
   assert.ok(fonts.some((name) => /NotoSansSC-Regular/.test(name)), `expected Noto Sans SC fallback in ${fonts.join(", ")}`);
 
   const candidates = systemFontPaths();
-  if (process.env.OMNI_TEST_FONT_DIR) candidates.push(join(process.env.OMNI_TEST_FONT_DIR, "LiberationSerif-Bold.ttf"));
+  if (process.env.MERONG_TEST_FONT_DIR) candidates.push(join(process.env.MERONG_TEST_FONT_DIR, "LiberationSerif-Bold.ttf"));
   const hasHostSerif = (await Promise.all(
     candidates.filter((font) => /LiberationSerif-Bold|Times New Roman Bold|timesbd\.ttf/i.test(font))
       .map((font) => access(font).then(() => true, () => false)),
   )).some(Boolean);
-  if (process.env.OMNI_TEST_SYSTEM_FONTS === "1") assert.ok(hasHostSerif, "CI requires a Liberation Serif font");
+  if (process.env.MERONG_TEST_SYSTEM_FONTS === "1") assert.ok(hasHostSerif, "CI requires a Liberation Serif font");
   if (hasHostSerif) {
     assert.ok(fonts.some((name) => /(?:LiberationSerif|TimesNewRoman)(?:-Bold|PS-BoldMT)/i.test(name)),
       `expected bold serif font in ${fonts.join(", ")}`);
@@ -478,7 +478,7 @@ test("resolves cross-platform system font candidates and embeds serif/bold faces
       `expected bold sans font in ${fonts.join(", ")}`);
   }
 
-  const folder = await mkdtemp(join(tmpdir(), "omni-office-fonts-"));
+  const folder = await mkdtemp(join(tmpdir(), "merong-office-fonts-"));
   const engine = createEngine();
   const officePreview = createOfficePreview(engine);
   const path = join(folder, "fonts.docx");
@@ -671,7 +671,7 @@ test("extracts requested Office fonts, prioritizes substitutions, and enforces m
     return Buffer.concat([sfntOffsetTable, tableRecord, nameTable]);
   };
 
-  const tempDir = await mkdtemp(join(tmpdir(), "omni-font-caps-"));
+  const tempDir = await mkdtemp(join(tmpdir(), "merong-font-caps-"));
   try {
     const ttfPath = join(tempDir, "weirdname.ttf");
     await writeFile(ttfPath, buildSfntWithNameTable([

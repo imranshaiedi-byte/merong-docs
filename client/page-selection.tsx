@@ -194,10 +194,10 @@ export const PageFindOverlay = memo(function PageFindOverlay({ width, height, gl
     return match && match[1] < end ? match === active ? "active" : "match" : undefined;
   });
   return (
-    <View pointerEvents="none" importantForAccessibility="no" testID="omni-page-find-highlights"
+    <View pointerEvents="none" importantForAccessibility="no" testID="merong-page-find-highlights"
       style={{ position: "absolute", left: 0, top: 0, width, height }}>
       {bands.map(({ left, top, right, bottom, mark }, index) => (
-        <View key={index} testID={mark === "active" ? "omni-page-find-active" : undefined}
+        <View key={index} testID={mark === "active" ? "merong-page-find-active" : undefined}
           style={{ position: "absolute", left: left * width, top: top * height, width: (right - left) * width,
             height: (bottom - top) * height, backgroundColor: mark === "active" ? "#f59e0b" : "#facc15", opacity: 0.5 }} />
       ))}
@@ -211,7 +211,7 @@ export const PageSelectionOverlay = memo(function PageSelectionOverlay({ width, 
   const bands = glyphBands(glyphs, () => true, range.start, range.end);
   const radius = 5 / scale;
   return (
-    <View pointerEvents="none" importantForAccessibility="no" testID="omni-page-selection"
+    <View pointerEvents="none" importantForAccessibility="no" testID="merong-page-selection"
       style={{ position: "absolute", left: 0, top: 0, width, height }}>
       {bands.map(({ left, top, right, bottom }, index) => (
         <View key={index} style={{ position: "absolute", left: left * width, top: top * height,

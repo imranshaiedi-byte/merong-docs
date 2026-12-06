@@ -73,7 +73,7 @@ const docx = (large = false) => {
   return packageFile(word, {
   [word]: `<w:document xmlns:w="${office}/wordprocessingml/2006/main" xmlns:r="${relation}"
     xmlns:wp="${drawing}/wordprocessingDrawing" xmlns:a="${drawing}/main" xmlns:pic="${drawing}/picture"><w:body>
-    <w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Omni Reader</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Merong Docs</w:t></w:r></w:p>
     <w:p><w:r><w:rPr><w:rFonts w:eastAsia="Noto Sans SC"/></w:rPr><w:t>中文排版验收</w:t></w:r></w:p>
     ${scans(0, 4)}${scans(4, 8)}
     <w:p><w:r><w:br w:type="page"/><w:t>Second page</w:t></w:r></w:p>
@@ -120,7 +120,7 @@ const pptx = (large = false) => {
   const types: Record<string, string> = {};
   const slides: [string, string, string][] = [];
   for (let index = 1; index <= slideCount; index++) {
-    const title = index === 1 ? "Omni Reader" : index === 2 ? "Second slide 中文图表" : `Slide ${index}`;
+    const title = index === 1 ? "Merong Docs" : index === 2 ? "Second slide 中文图表" : `Slide ${index}`;
     const path = slidePath(index);
     slides.push([`rId${index}`, "slide", `slides/slide${index}.xml`]);
     const ids = !large ? [] : index === slideCount ? [15, 16] : index <= 7 ? [index * 2 - 1, index * 2] : [];

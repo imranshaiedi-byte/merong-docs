@@ -30,7 +30,7 @@ export function ReaderNotices({ children, theme }: { children: ReactNode; theme:
     <View ref={root} style={{ flex: 1, minHeight: 0 }}>
       <NoticeContext.Provider value={notify}>{children}</NoticeContext.Provider>
       {!!notice && (
-        <View pointerEvents="none" testID="omni-reader-notice"
+        <View pointerEvents="none" testID="merong-reader-notice"
           style={{ position: "absolute", left: 0, right: 0, top: 8, alignItems: "center" }}>
           <View style={{ borderRadius: 16, borderWidth: 1, borderColor: theme.colors.border,
             paddingHorizontal: 12, paddingVertical: 8, flexDirection: "row", alignItems: "center", gap: 8,

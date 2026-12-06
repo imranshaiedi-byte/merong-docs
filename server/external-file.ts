@@ -32,8 +32,8 @@ export async function openWithDefaultApp(directory: string, path: string) {
     case "win32":
       return launch("powershell.exe", [
         "-NoProfile", "-NonInteractive", "-Command",
-        "Invoke-Item -LiteralPath $env:PASEO_OMNI_READER_FILE -ErrorAction Stop",
-      ], { PASEO_OMNI_READER_FILE: target });
+        "Invoke-Item -LiteralPath $env:PASEO_MERONG_DOCS_FILE -ErrorAction Stop",
+      ], { PASEO_MERONG_DOCS_FILE: target });
     case "linux":
       return launch("gio", ["open", target]).catch(() => launch("xdg-open", [target]));
     default:

@@ -78,7 +78,7 @@ export function ReaderSettings() {
     ];
     return (
       <Fragment key={action}>
-      <SettingsSelect label={t(action)} testID={`omni-shortcut-${action}`}
+      <SettingsSelect label={t(action)} testID={`merong-shortcut-${action}`}
         hint={action === "forcePan" ? t("forcePanHint") : action === "wheelZoom" ? t("wheelZoomHint") : undefined}
         error={problem?.action === action ? problem.text : undefined}
         value={custom?.action === action ? "custom" : selected} options={options} disabled={disabled}

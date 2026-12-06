@@ -12,7 +12,7 @@ import { markdownSourceLocation } from "../shared/markdown-source-location";
 const literal = { matchCase: false, wholeWord: false, regex: false };
 
 test("keeps authored line and range links intact in nested Markdown previews", async (context) => {
-  const root = await mkdtemp(join(tmpdir(), "omni-line-links-"));
+  const root = await mkdtemp(join(tmpdir(), "merong-line-links-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, "notes"));
   const path = "notes/INDEX.md";
@@ -53,7 +53,7 @@ test("keeps authored line and range links intact in nested Markdown previews", a
 });
 
 test("maps Markdown line links to a source range within the current file", async (context) => {
-  const root = await mkdtemp(join(tmpdir(), "omni-source-target-"));
+  const root = await mkdtemp(join(tmpdir(), "merong-source-target-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const path = "潮汐 notes.MD";
   const source = Array.from({ length: 520 }, (_, index) => `第 ${index + 1} 行`);
@@ -81,7 +81,7 @@ test("maps Markdown line links to a source range within the current file", async
 });
 
 test("indexes authored UTF-8 lines, front matter, headings, and cross-page Markdown references", async (context) => {
-  const root = await mkdtemp(join(tmpdir(), "omni-index-test-"));
+  const root = await mkdtemp(join(tmpdir(), "merong-index-test-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, "notes"));
   const path = "notes/report.md";
@@ -119,7 +119,7 @@ test("indexes authored UTF-8 lines, front matter, headings, and cross-page Markd
 });
 
 test("finds distinct source columns with case, Unicode word boundaries and regular expressions", async (context) => {
-  const root = await mkdtemp(join(tmpdir(), "omni-find-test-"));
+  const root = await mkdtemp(join(tmpdir(), "merong-find-test-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const path = "search.md";
   await writeFile(join(root, path), "🌊 Tide tide tidepool\n潮汐 潮汐表 （潮汐）\nX-123 X-456\n");
@@ -135,7 +135,7 @@ test("finds distinct source columns with case, Unicode word boundaries and regul
 });
 
 test("keeps CRLF crossing an index buffer and handles empty files and unterminated lines", async (context) => {
-  const root = await mkdtemp(join(tmpdir(), "omni-line-endings-"));
+  const root = await mkdtemp(join(tmpdir(), "merong-line-endings-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const path = "notes.md";
   await writeFile(join(root, path), "");
@@ -148,7 +148,7 @@ test("keeps CRLF crossing an index buffer and handles empty files and unterminat
 });
 
 test("jumps into a deep Markdown table or code fence while retaining its preview structure", async (context) => {
-  const root = await mkdtemp(join(tmpdir(), "omni-index-blocks-"));
+  const root = await mkdtemp(join(tmpdir(), "merong-index-blocks-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const path = "blocks.md";
   const names = Array.from({ length: 450 }, (_, index) => `| Station ${index} | ${"measurement ".repeat(18)} |`);

@@ -38,7 +38,7 @@ function DataTable({ rows, theme }: {
   );
   return (
     <ScrollView
-      horizontal nestedScrollEnabled testID="omni-document-table"
+      horizontal nestedScrollEnabled testID="merong-document-table"
       style={{ flexGrow: 0, maxWidth: "100%" }}
       contentContainerStyle={{ borderLeftWidth: 1, borderTopWidth: 1, borderColor: theme.colors.border }}
     >
@@ -61,7 +61,7 @@ export function StructuredPanel(props: PluginFilePanelProps) {
   const retries = useRef(0);
   const retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const result = useQuery({
-    queryKey: ["omni-reader", "document", host.id, workspaceId, file.path, file.modifiedAt, generation],
+    queryKey: ["merong-docs", "document", host.id, workspaceId, file.path, file.modifiedAt, generation],
     queryFn: () => rpc({ workspaceId, path: file.path }),
     staleTime: Infinity, gcTime: 30_000, retry: false,
   });
@@ -87,7 +87,7 @@ export function StructuredPanel(props: PluginFilePanelProps) {
     return () => clearTimeout(retry.current);
   }, [active, index, jump]);
   return (
-    <View testID="omni-structured-panel" style={{ flex: 1, minHeight: 0, backgroundColor: theme.colors.surface0 }}>
+    <View testID="merong-structured-panel" style={{ flex: 1, minHeight: 0, backgroundColor: theme.colors.surface0 }}>
       <Toolbar theme={theme} filePanel={props}>
         {slides
           ? <Control title={t("thumbnails")} icon="PanelLeft" selected={slidesOpen}
@@ -145,7 +145,7 @@ export function StructuredPanel(props: PluginFilePanelProps) {
             />
           ) : result.data && <Text style={{ padding: 16, color: theme.colors.foregroundMuted }}>{t("empty")}</Text>}
           {finding && (
-            <ReaderFindPopup testID="omni-structured-find" theme={theme}>
+            <ReaderFindPopup testID="merong-structured-find" theme={theme}>
               <View style={{ flexDirection: "row", gap: 4, alignItems: "center" }}>
                 <ReaderInput theme={theme} accessibilityLabel={t("find")} placeholder={t("searchPlaceholder")}
                   autoFocus={Platform.OS === "web"} value={search} maxLength={256} onChangeText={setSearch} />

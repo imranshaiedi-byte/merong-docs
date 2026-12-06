@@ -42,7 +42,7 @@ function ZoomSlider({ value, disabled, compact, theme, change }: {
   return (
     <View
       ref={slider}
-      testID="omni-zoom-slider"
+      testID="merong-zoom-slider"
       accessible
       role="slider"
       accessibilityRole="adjustable"
@@ -120,7 +120,7 @@ export function ZoomControls({ scale, disabled, compact, theme, stepZoom, setZoo
       }}>
         <TextInput
           accessibilityLabel={label}
-          testID="omni-pdf-zoom"
+          testID="merong-pdf-zoom"
           value={draft ?? (disabled ? "" : String(percent))}
           editable={!disabled}
           inputMode="numeric"

@@ -9,7 +9,7 @@ import { makeLargePdf } from "../pdf-fixture";
 import { officeFixtures } from "./office-fixtures";
 
 test("uses the bundled engines for multilingual previews", { timeout: 150_000 }, async (context) => {
-  const folder = await mkdtemp(join(tmpdir(), "omni-office-test-"));
+  const folder = await mkdtemp(join(tmpdir(), "merong-office-test-"));
   const engine = createEngine();
   const office = createOfficePreview(engine);
   try {
@@ -72,17 +72,17 @@ test("uses the bundled engines for multilingual previews", { timeout: 150_000 },
         assert.equal(first.pages, pages);
         assert.match(first.uri, /^data:image\/jpeg;base64,/);
         const text = await office.text(folder, path, 1);
-        assert.match(text?.text ?? "", /Omni Reader/i);
-        const start = text?.text.indexOf("Omni Reader") ?? -1;
+        assert.match(text?.text ?? "", /Merong Docs/i);
+        const start = text?.text.indexOf("Merong Docs") ?? -1;
         const firstGlyph = text?.glyphs?.find(([offset]) => offset === start);
         assert.ok(firstGlyph);
         const [, , left, top, right, bottom] = firstGlyph;
         assert.ok(left >= 0 && right > left && right <= 1 && top >= 0 && bottom > top && bottom <= 1);
         const options = { matchCase: false, wholeWord: false, regex: false };
-        const found = await office.search(folder, path, "omni reader", options);
-        assert.deepEqual(found?.matches, [[1, start, start + "Omni Reader".length]]);
-        assert.deepEqual((await office.search(folder, path, "omni reader", { ...options, matchCase: true }))?.matches, []);
-        assert.deepEqual((await office.search(folder, path, "Omni R[a-z]+", { ...options, regex: true }))?.matches, found?.matches);
+        const found = await office.search(folder, path, "merong docs", options);
+        assert.deepEqual(found?.matches, [[1, start, start + "Merong Docs".length]]);
+        assert.deepEqual((await office.search(folder, path, "merong docs", { ...options, matchCase: true }))?.matches, []);
+        assert.deepEqual((await office.search(folder, path, "Merong D[a-z]+", { ...options, regex: true }))?.matches, found?.matches);
         assert.equal((await office.search(folder, path, "[", { ...options, regex: true }))?.invalidPattern, true);
         assert.deepEqual((await office.search(folder, path, "read", { ...options, wholeWord: true }))?.matches, []);
         if (extension === "docx") {

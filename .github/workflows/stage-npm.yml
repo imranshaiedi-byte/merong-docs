@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   package:
-    if: github.repository == 'Fu021/paseo-omni-reader' && github.ref == 'refs/heads/main'
+    if: github.repository == 'imranshaiedi-byte/merong-docs' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     permissions:
@@ -42,7 +42,7 @@ jobs:
           assert.match(version, /^\d+\.\d+\.\d+$/);
           const metadata = JSON.parse(readFileSync("package.json", "utf8"));
           const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
-          assert.equal(metadata.name, "paseo-omni-reader");
+          assert.equal(metadata.name, "merong-docs");
           assert.equal(metadata.version, version);
           assert.equal(lock.version, version);
           assert.equal(lock.packages[""].version, version);
@@ -64,12 +64,12 @@ jobs:
           RELEASE_VERSION: ${{ inputs.version }}
         run: |
           npm exec --yes --package=@getpaseo/cli@0.17.5 -- npm run check:package -- --paseo --keep
-          sha512sum "paseo-omni-reader-$RELEASE_VERSION.tgz" > SHA512SUMS
+          sha512sum "merong-docs-$RELEASE_VERSION.tgz" > SHA512SUMS
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: npm-release
           path: |
-            paseo-omni-reader-${{ inputs.version }}.tgz
+            merong-docs-${{ inputs.version }}.tgz
             SHA512SUMS
           if-no-files-found: error
           compression-level: 0
@@ -95,5 +95,5 @@ jobs:
         run: |
           sha512sum --check SHA512SUMS
           npm exec --yes --package=npm@11.21.3 -- npm stage publish \
-            "./paseo-omni-reader-$RELEASE_VERSION.tgz" --ignore-scripts --tag latest
-          echo "Omni Reader $RELEASE_VERSION is staged for maintainer approval on npm." >> "$GITHUB_STEP_SUMMARY"
+            "./merong-docs-$RELEASE_VERSION.tgz" --ignore-scripts --tag latest
+          echo "Merong Docs $RELEASE_VERSION is staged for maintainer approval on npm." >> "$GITHUB_STEP_SUMMARY"

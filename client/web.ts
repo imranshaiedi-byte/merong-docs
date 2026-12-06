@@ -220,8 +220,8 @@ export function bindWorksheetGrid(node: unknown, actions: {
   if (!(node instanceof HTMLElement)) return;
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
-  const horizontal = node.querySelector<HTMLElement>('[data-testid="omni-worksheet-horizontal"]');
-  const vertical = node.querySelector<HTMLElement>('[data-testid="omni-worksheet-vertical"]');
+  const horizontal = node.querySelector<HTMLElement>('[data-testid="merong-worksheet-horizontal"]');
+  const vertical = node.querySelector<HTMLElement>('[data-testid="merong-worksheet-vertical"]');
   if (!horizontal || !vertical) return;
   const changeZoom = (factor: number | undefined, anchor = { x: node.clientWidth / 2, y: node.clientHeight / 2 }) =>
     actions.zoom(factor, anchor, { x: horizontal.scrollLeft, y: vertical.scrollTop });
@@ -248,7 +248,7 @@ export function bindWorksheetGrid(node: unknown, actions: {
   };
   const wheel = (event: WheelEvent) => {
     if (zoomFromWheel(node, event, changeZoom, actions.shortcuts()) || event.ctrlKey || event.metaKey || !(event.target instanceof Element) ||
-      !event.target.closest('[data-testid^="omni-worksheet-frozen-"]')) return;
+      !event.target.closest('[data-testid^="merong-worksheet-frozen-"]')) return;
     const before = { x: horizontal.scrollLeft, y: vertical.scrollTop };
     const shift = event.shiftKey && !event.deltaX;
     const stepX = wheelUnits(event.deltaMode, horizontal.clientWidth);

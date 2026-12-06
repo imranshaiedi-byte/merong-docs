@@ -1,5 +1,5 @@
-const previewSelector = '[data-testid="omni-markdown-preview-scroll"]';
-const sourceSelector = '[data-testid="omni-markdown-source-scroll"]';
+const previewSelector = '[data-testid="merong-markdown-preview-scroll"]';
+const sourceSelector = '[data-testid="merong-markdown-source-scroll"]';
 
 function anchors(scroller: HTMLElement) {
   const origin = scroller.getBoundingClientRect().top - scroller.scrollTop + 12;
@@ -102,7 +102,7 @@ export function bindMarkdownScroll(node: unknown, actions: {
       if (!scroller) return false;
       const offset = previewOffset(scroller, line, actions.previewStart());
       if (offset === undefined) return false;
-      const findBar = finding && node.querySelector<HTMLElement>('[data-testid="omni-markdown-find"]');
+      const findBar = finding && node.querySelector<HTMLElement>('[data-testid="merong-markdown-find"]');
       const inset = findBar ? findBar.offsetHeight + 8 : 0;
       move(scroller, Math.max(0, offset - inset));
       return true;

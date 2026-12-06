@@ -193,7 +193,7 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
   const scrollTries = useRef(0);
   const completedJump = useRef<SourceJump>(undefined);
   const version = `${file.modifiedAt}:${generation}:${attempt}`;
-  const fileKey = ["omni-reader", "markdown", host.id, workspaceId, file.path, version] as const;
+  const fileKey = ["merong-docs", "markdown", host.id, workspaceId, file.path, version] as const;
   const find = useMarkdownFind(target, fileKey, tabActive && findOpen);
   const versionRef = useRef(version);
   if (versionRef.current !== version) {
@@ -351,7 +351,7 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
     return groups;
   }, [find.hits]);
   const openFind = () => {
-    if (findOpen) return focusReaderFind(panelRoot.current, "omni-markdown-find");
+    if (findOpen) return focusReaderFind(panelRoot.current, "merong-markdown-find");
     if (!web) beforeFind.current = {
       version, mode, sourceLine, sourceOffset: sourceOffset.current, targetLine, previewOffset: previewOffset.current,
     };
@@ -380,7 +380,7 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
       previewList.current?.scrollToOffset({ offset: saved.previewOffset, animated: false });
     }
   };
-  useReaderFindShortcuts(panelRoot, "omni-markdown-find", web && tabActive,
+  useReaderFindShortcuts(panelRoot, "merong-markdown-find", web && tabActive,
     { open: openFind, close: closeFind, move: find.move, isOpen: () => findOpen });
   useEffect(() => {
     if (!sourceVisible || !sourceJump || sourceJump === completedJump.current ||
@@ -510,7 +510,7 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
   const previewMatchMarker = (first: number, last: number) => {
     const line = find.active?.line;
     return previewVisible && line !== undefined && line >= first && line <= last
-      ? <View testID="omni-markdown-preview-match" pointerEvents="none" style={{ position: "absolute",
+      ? <View testID="merong-markdown-preview-match" pointerEvents="none" style={{ position: "absolute",
         left: 1, top: 0, bottom: 0, width: 2, borderRadius: 1, backgroundColor: theme.colors.accent }} />
       : null;
   };
@@ -597,7 +597,7 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
     if (source.hasNextPage && !source.isFetching && !source.isError) void source.fetchNextPage({ cancelRefetch: false });
   };
   return (
-    <View ref={panelRoot} testID="omni-text-panel" {...(web ? { tabIndex: 0 } : {})}
+    <View ref={panelRoot} testID="merong-text-panel" {...(web ? { tabIndex: 0 } : {})}
       onLayout={({ nativeEvent }) => setPanelWidth(nativeEvent.layout.width)}
       style={{ flex: 1, minHeight: 0, backgroundColor: theme.colors.surface0 }}>
       <Toolbar theme={theme} filePanel={props} lines={info?.lineCount}>
@@ -617,12 +617,12 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
           <Markdown>{sourceProbeText}</Markdown>
         </View>
       )}
-        <View testID={split ? "omni-markdown-split" : undefined}
+        <View testID={split ? "merong-markdown-split" : undefined}
           style={{ flex: 1, minHeight: 0, minWidth: 0, flexDirection: split && sideBySide ? "row" : "column" }}>
         {hasPreview && (
-          <View ref={previewRoot} testID="omni-markdown-preview-pane" style={pane(previewVisible)} pointerEvents={previewVisible ? "auto" : "none"}
+          <View ref={previewRoot} testID="merong-markdown-preview-pane" style={pane(previewVisible)} pointerEvents={previewVisible ? "auto" : "none"}
             accessibilityElementsHidden={!previewVisible} importantForAccessibility={previewVisible ? "auto" : "no-hide-descendants"}>
-            {preview.isPending ? <Loading /> : <FlatList ref={previewList} key={`${version}:${targetLine}`} data={blocks} testID="omni-markdown-preview-scroll"
+            {preview.isPending ? <Loading /> : <FlatList ref={previewList} key={`${version}:${targetLine}`} data={blocks} testID="merong-markdown-preview-scroll"
               keyExtractor={({ key }) => key} keyboardShouldPersistTaps="handled" directionalLockEnabled
               initialNumToRender={6} maxToRenderPerBatch={6} windowSize={5}
               onViewableItemsChanged={onVisible.current} viewabilityConfig={viewabilityConfig.current}
@@ -657,7 +657,7 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
                 ? <ActivityIndicator /> : preview.hasNextPage
                   ? <Control title={t("loadMore")} theme={theme} compact={compact} onPress={loadPreview} /> : null}
               renderItem={({ item, index }) => (
-                <View testID="omni-markdown-file-frame"
+                <View testID="merong-markdown-file-frame"
                   style={[contentFrame, readingWidth, { flexDirection: "row", gap: 4 }]}
                   {...(web ? { dataSet: { previewIndex: String(index), sourceFirst: String(item.first), sourceLast: String(item.last) } } : {})}>
                   <View style={{ flex: 1, minWidth: 0 }}>
@@ -671,7 +671,7 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
           </View>
         )}
         {hasSource && (
-          <View ref={sourceRoot} testID="omni-markdown-source-pane" {...(web ? { dataSet: { pmono: "" } } : {})}
+          <View ref={sourceRoot} testID="merong-markdown-source-pane" {...(web ? { dataSet: { pmono: "" } } : {})}
             style={[pane(sourceVisible), split && { borderColor: theme.colors.border,
               borderLeftWidth: sideBySide ? 1 : 0, borderTopWidth: sideBySide ? 0 : 1 }]}
             pointerEvents={sourceVisible ? "auto" : "none"}
@@ -682,7 +682,7 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
             </Toolbar>}
             {source.isPending ? <Loading /> : <SourceScroll wrap={wrapSource} width={sourceWidth}>
               <FlatList ref={sourceList} key={`${version}:${sourceLine}:${wrapSource}`} data={sourceRows} keyExtractor={({ number }) => String(number)}
-                testID="omni-markdown-source-scroll"
+                testID="merong-markdown-source-scroll"
                 style={[{ flex: 1 }, split && fixedSourceScroll]} keyboardShouldPersistTaps="handled" directionalLockEnabled nestedScrollEnabled
                 onLayout={web ? undefined : ({ nativeEvent }) => { sourceHeight.current = nativeEvent.layout.height; }}
                 onScrollBeginDrag={!web && split ? () => { nativeSplitDriver.current = "source"; } : undefined}
@@ -730,7 +730,7 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
             </SourceScroll>}
           </View>
         )}
-        {findOpen && <ReaderFindBar testID="omni-markdown-find" find={find} theme={theme} compact={compact} close={closeFind} />}
+        {findOpen && <ReaderFindBar testID="merong-markdown-find" find={find} theme={theme} compact={compact} close={closeFind} />}
         </View>
     </View>
   );

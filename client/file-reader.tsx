@@ -36,7 +36,7 @@ export function fileReader(Reader: ComponentType<PluginFilePanelProps>) {
     );
   }
 
-  return function OmniFileReader(props: PluginFilePanelProps) {
+  return function MerongFileReader(props: PluginFilePanelProps) {
     const fileKey = JSON.stringify([props.host.id, props.workspaceId, props.file.path]);
     return <ReaderPresentation key={fileKey} props={props} />;
   };

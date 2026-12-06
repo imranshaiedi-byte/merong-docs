@@ -30,7 +30,7 @@ async function nearLimit(path: string, limit: number) {
 }
 
 test("opens and continues reading large files near the supported limits", { timeout: 240_000 }, async (context) => {
-  const root = await mkdtemp(join(tmpdir(), "omni-large-"));
+  const root = await mkdtemp(join(tmpdir(), "merong-large-"));
   try {
     await context.test("Markdown opens at 128 MiB and navigates to the final source lines", async (child) => {
       const path = "observations.md";
@@ -116,7 +116,7 @@ test("opens and continues reading large files near the supported limits", { time
             office.page(root, path, first.pages, 1024));
           assert.equal(last?.page, first.pages);
           assert.notEqual(last?.uri, first.uri);
-          assert.match((await office.text(root, path, 1))?.text ?? "", /Omni Reader/i);
+          assert.match((await office.text(root, path, 1))?.text ?? "", /Merong Docs/i);
           await truncate(join(root, path), pagedOfficeFileLimit + 1);
           await assert.rejects(office.page(root, path, 1, 640), /preview limit/);
         } finally {

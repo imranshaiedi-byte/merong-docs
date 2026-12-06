@@ -24,7 +24,7 @@ import { bindWebGestures, focusReaderFind } from "./web";
 import { ZoomControls } from "./zoom-controls";
 
 const initialPosition: Position = { x: 0, y: 0, scale: 1 };
-const pageFindId = "omni-page-find";
+const pageFindId = "merong-page-find";
 type RenderPage = (page: number, pixels: number) => Promise<{ uri: string } | null>;
 type ReaderKind = "pdf" | "office";
 
@@ -97,7 +97,7 @@ const PageImage = memo(function PageImage({
       backgroundColor: result.data ? "#ffffff" : theme.colors.surface0,
     }}>
       {result.data ? (
-        <Image testID={`omni-${kind}-page`} accessible accessibilityRole="image" accessibilityLabel={label}
+        <Image testID={`merong-${kind}-page`} accessible accessibilityRole="image" accessibilityLabel={label}
           source={{ uri: result.data.uri }} resizeMode="stretch" resizeMethod="scale" fadeDuration={0}
           style={{ width: "100%", height: "100%" }} />
       ) : result.isPending ? <Loading /> : (
@@ -140,7 +140,7 @@ function PagedReader(props: PluginFilePanelProps & { kind: ReaderKind; render: R
   const beforeFind = useRef<StoredView>(undefined);
 
   const version = `${file.modifiedAt}:${generation}`;
-  const fileKey = useMemo(() => ["omni-reader", kind, host.id, workspaceId, file.path, version],
+  const fileKey = useMemo(() => ["merong-docs", kind, host.id, workspaceId, file.path, version],
     [kind, host.id, workspaceId, file.path, version]);
   const sidebarPreview = useMemo(() => ({ fileKey, enqueue, render }), [fileKey, enqueue, render]);
   const query = useQuery({
@@ -400,7 +400,7 @@ function PagedReader(props: PluginFilePanelProps & { kind: ReaderKind; render: R
       <TextInput
         ref={pageField}
         accessibilityLabel={pageFieldLabel}
-        testID="omni-pdf-page-number"
+        testID="merong-pdf-page-number"
         value={draft ?? String(page)}
         maxLength={7}
         inputMode="numeric"
@@ -424,7 +424,7 @@ function PagedReader(props: PluginFilePanelProps & { kind: ReaderKind; render: R
     </View>
   );
   return (
-    <View ref={panelRef} testID={`omni-${kind}-reader`} style={{ flex: 1, minHeight: 0, backgroundColor: theme.colors.surface1 }}>
+    <View ref={panelRef} testID={`merong-${kind}-reader`} style={{ flex: 1, minHeight: 0, backgroundColor: theme.colors.surface1 }}>
       <Toolbar theme={theme} filePanel={props} nativePrimary={!web && <>{pageControls}{zoomControls}</>}>
         {web && <>{pageControls}{zoomControls}</>}
         <Control title={t("fitWidth")} icon="MoveHorizontal" disabled={!position} selected={activeFit === "width"}
@@ -442,7 +442,7 @@ function PagedReader(props: PluginFilePanelProps & { kind: ReaderKind; render: R
         <View style={{ flex: 1, minHeight: 0, minWidth: 0 }}>
           <View
             ref={viewportRef}
-            testID={`omni-${kind}-viewport`}
+            testID={`merong-${kind}-viewport`}
             accessibilityLabel={t("documentPages")}
             tabIndex={web && enabled ? 0 : undefined}
             onLayout={({ nativeEvent: { layout: bounds } }) => setViewport((previous) =>

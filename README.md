@@ -39,7 +39,13 @@ Standard control keys still work. For example, `Enter` commits a page number or 
 
 ## Install
 
-Use Paseo 0.17.5 or newer on the client and daemon. Install **Merong Docs** from the Paseo marketplace, or install this checkout directly:
+Use Paseo 0.17.5 or newer on the client and daemon. Install **Merong Docs** from npm:
+
+```sh
+paseo plugin install merong-docs
+```
+
+Or install a local checkout directly:
 
 ```sh
 paseo plugin install /path/to/merong-docs

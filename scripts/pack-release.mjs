@@ -69,7 +69,7 @@ for (const path of files) {
 }
 files.delete("server/generated/office-location.ts");
 
-const temporary = mkdtempSync(join(tmpdir(), "omni-reader-npm-"));
+const temporary = mkdtempSync(join(tmpdir(), "merong-docs-npm-"));
 try {
   const staged = join(temporary, "package");
   for (const path of files) {

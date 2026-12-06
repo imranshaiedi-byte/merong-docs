@@ -117,7 +117,7 @@ export function Toolbar({ theme, children, filePanel, lines, nativePrimary }: {
       <View style={row}>
         {children}
         {filePanel && (
-          <View testID={lines === undefined ? "omni-file-metadata" : "omni-markdown-metadata"}
+          <View testID={lines === undefined ? "merong-file-metadata" : "merong-markdown-metadata"}
             style={{ marginLeft: "auto", flexShrink: 1, minWidth: 0 }}>
             <ReaderFileBadge size={filePanel.file.size} lines={lines} />
           </View>

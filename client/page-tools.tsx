@@ -44,7 +44,7 @@ export function SlideSidebar({ count, page, goTo, theme, compact, preview }: {
     }
   }, [contentHeight, count, gap, height, page, rowHeight]);
   return (
-    <View testID="omni-slide-sidebar" style={{
+    <View testID="merong-slide-sidebar" style={{
       width: compact ? 72 : 124, maxWidth: "28%", flexShrink: 0,
       borderRightWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface0,
     }}>

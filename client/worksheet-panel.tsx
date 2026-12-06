@@ -16,7 +16,7 @@ import { ZoomControls } from "./zoom-controls";
 
 const gutter = 48;
 const headingHeight = 26;
-const findId = "omni-worksheet-find";
+const findId = "merong-worksheet-find";
 const webCellText = { overflowWrap: "anywhere", whiteSpace: "pre-wrap" } as TextStyle;
 type CellAddress = { row: number; column: number };
 type FrozenAxes = Partial<CellAddress>;
@@ -313,7 +313,7 @@ function WorksheetGrid({ sheet, scale, theme, onZoom, focus, pinned, onPin, matc
   }
 
   return (
-    <View testID="omni-worksheet-grid" style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
+    <View testID="merong-worksheet-grid" style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
       <View style={{ height: headingHeight, marginLeft: gutter, overflow: "hidden", backgroundColor: theme.colors.surface1 }}>
         {columnLabels}
         {frozenColumn !== undefined && frozenWidth > 0 && (
@@ -324,7 +324,7 @@ function WorksheetGrid({ sheet, scale, theme, onZoom, focus, pinned, onPin, matc
       </View>
       <View
         ref={gridViewport}
-        testID="omni-worksheet-viewport"
+        testID="merong-worksheet-viewport"
         collapsable={web}
         tabIndex={web && tabActive ? 0 : undefined}
         {...nativeGestures}
@@ -336,35 +336,35 @@ function WorksheetGrid({ sheet, scale, theme, onZoom, focus, pinned, onPin, matc
       >
         {web ? (
           <ScrollView ref={horizontal} horizontal nestedScrollEnabled scrollEventThrottle={16}
-            testID="omni-worksheet-horizontal" onScroll={({ nativeEvent }) => setLeft(Math.max(0, nativeEvent.contentOffset.x))}>
+            testID="merong-worksheet-horizontal" onScroll={({ nativeEvent }) => setLeft(Math.max(0, nativeEvent.contentOffset.x))}>
             <ScrollView ref={vertical} nestedScrollEnabled scrollEventThrottle={16}
               style={{ width: Math.max(viewport.width, width + frozenWidth), height: viewport.height }}
-              testID="omni-worksheet-vertical" onScroll={({ nativeEvent }) => setTop(Math.max(0, nativeEvent.contentOffset.y))}>
+              testID="merong-worksheet-vertical" onScroll={({ nativeEvent }) => setTop(Math.max(0, nativeEvent.contentOffset.y))}>
               <View style={{ width: width + frozenWidth, height: height + frozenHeight }}>
                 <View style={{ position: "absolute", left: frozenWidth, top: frozenHeight, width, height }}>{cells}</View>
               </View>
             </ScrollView>
           </ScrollView>
         ) : (
-          <View testID="omni-worksheet-touch" style={{
+          <View testID="merong-worksheet-touch" style={{
             position: "absolute", left: frozenWidth, top: frozenHeight, width, height, transformOrigin: [0, 0, 0],
             transform: [{ translateX: position.x }, { translateY: position.y }, { scale: zoom }],
           }}>{cells}</View>
         )}
-        {frozenRow !== undefined && frozenHeight > 0 && <View testID="omni-worksheet-frozen-row" pointerEvents={web ? "auto" : "none"}
+        {frozenRow !== undefined && frozenHeight > 0 && <View testID="merong-worksheet-frozen-row" pointerEvents={web ? "auto" : "none"}
           style={{ position: "absolute", top: 0, left: frozenWidth, right: 0,
             height: frozenHeight, overflow: "hidden", backgroundColor: theme.colors.surface0, borderBottomWidth: 1, borderColor: theme.colors.accent }}>
           <View style={{ position: "absolute", width, height: fullRows.at(-1), transformOrigin: [0, 0, 0],
             transform: [{ translateX: -scrollLeft }, { translateY: -fullRows[frozenRow] * zoom }, { scale: zoom }] }}>{pinnedCells.row}</View>
         </View>}
-        {frozenColumn !== undefined && frozenWidth > 0 && <View testID="omni-worksheet-frozen-column" pointerEvents={web ? "auto" : "none"}
+        {frozenColumn !== undefined && frozenWidth > 0 && <View testID="merong-worksheet-frozen-column" pointerEvents={web ? "auto" : "none"}
           style={{ position: "absolute", top: frozenHeight, bottom: 0,
             left: 0, width: frozenWidth, overflow: "hidden", backgroundColor: theme.colors.surface0, borderRightWidth: 1, borderColor: theme.colors.accent }}>
           <View style={{ position: "absolute", width: fullColumns.at(-1), height, transformOrigin: [0, 0, 0],
             transform: [{ translateX: -fullColumns[frozenColumn] * zoom }, { translateY: -scrollTop }, { scale: zoom }] }}>{pinnedCells.column}</View>
         </View>}
         {frozenRow !== undefined && frozenColumn !== undefined && frozenHeight > 0 && frozenWidth > 0 && (
-          <View testID="omni-worksheet-frozen-corner" pointerEvents={web ? "auto" : "none"}
+          <View testID="merong-worksheet-frozen-corner" pointerEvents={web ? "auto" : "none"}
             style={{ position: "absolute", top: 0, left: 0, width: frozenWidth, height: frozenHeight, overflow: "hidden",
               backgroundColor: theme.colors.surface0, borderBottomWidth: 1, borderRightWidth: 1, borderColor: theme.colors.accent }}>
             <View style={{ position: "absolute", width: fullColumns.at(-1), height: fullRows.at(-1), transformOrigin: [0, 0, 0],
@@ -414,7 +414,7 @@ function WorksheetCellMenu({ menu, pinned, viewport, theme, onPin, close }: {
   return (
     <View pointerEvents="box-none" style={{ position: "absolute", inset: 0, zIndex: 3 }}>
       {!web && <Pressable accessible={false} onPress={close} style={{ position: "absolute", inset: 0 }} />}
-      <View ref={ref} testID="omni-worksheet-cell-menu" accessibilityRole="menu" accessibilityLabel={t("cellActions")}
+      <View ref={ref} testID="merong-worksheet-cell-menu" accessibilityRole="menu" accessibilityLabel={t("cellActions")}
         tabIndex={web ? -1 : undefined} onAccessibilityEscape={close}
         onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)} style={{
           position: "absolute", left: gutter + clamp(point.x, 4, viewport.width - width - 4),
@@ -469,7 +469,7 @@ function renderCells(
     const hits = matches.get(`${row}:${column}`);
     if (cellWidth <= 0 || cellHeight <= 0) return null;
     return (
-      <View key={`${row}:${column}`} testID={focused && !active ? "omni-worksheet-address-match" : undefined} style={{
+      <View key={`${row}:${column}`} testID={focused && !active ? "merong-worksheet-address-match" : undefined} style={{
         position: "absolute", left: columns[column], top: rows[row], width: cellWidth, height: cellHeight,
         justifyContent: "center", paddingHorizontal: 4 * scale, overflow: "hidden",
         backgroundColor: style?.fill ?? theme.colors.surface0,
@@ -520,7 +520,7 @@ function CellMatches({ value, hits, active, theme }: {
     offset = end;
     const selected = hit === active;
     return <Text key={start}>{before}
-      <Text testID={selected ? "omni-worksheet-find-active" : undefined} style={{
+      <Text testID={selected ? "merong-worksheet-find-active" : undefined} style={{
         backgroundColor: selected ? theme.colors.accent : theme.colors.surface2,
         color: selected ? theme.colors.accentForeground : theme.colors.foreground,
       }}>{value.slice(start, end)}</Text>
@@ -548,7 +548,7 @@ export function WorksheetPanel(props: PluginFilePanelProps) {
     const existing = sheets[selected];
     return { ...sheets, [selected]: { ...existing, [axis]: existing?.[axis] === index ? undefined : index } };
   });
-  const fileKey = ["omni-reader", "worksheet", host.id, workspaceId, file.path, file.modifiedAt, generation, selected] as const;
+  const fileKey = ["merong-docs", "worksheet", host.id, workspaceId, file.path, file.modifiedAt, generation, selected] as const;
   const result = useQuery({
     queryKey: fileKey,
     queryFn: () => rpc({ workspaceId, path: file.path, sheet: selected }),

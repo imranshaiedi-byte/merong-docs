@@ -25,7 +25,7 @@ export function ExternalFileAction({ file, workspaceId, host, theme, layout }: P
   const handoff = useRef(false);
   const desktop = Platform.OS === "web" ? getDesktopBridge() : undefined;
   const localDaemon = useQuery({
-    queryKey: ["omni-reader", "desktop-daemon"],
+    queryKey: ["merong-docs", "desktop-daemon"],
     queryFn: () => desktopDaemonId(desktop!),
     enabled: typeof desktop?.invoke === "function",
     staleTime: 5_000,

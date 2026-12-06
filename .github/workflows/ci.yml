@@ -62,7 +62,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
         env:
-          OMNI_TEST_SYSTEM_FONTS: "1"
+          MERONG_TEST_SYSTEM_FONTS: "1"
       - run: npm run test:office
       - name: Open and navigate near-limit documents
         if: matrix.node == 24
