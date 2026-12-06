@@ -43,7 +43,7 @@ PDF 和 Office 排版预览使用与 Markdown 一致的查找控件，输入时�
 
 ## 安装
 
-Paseo 客户端和守护进程均需 0.17.5 或更新版本。通过 npm 安装 **Merong Docs**：
+Paseo 客户端和守护进程均需 0.17.5 或更新版本。通过 [npm](https://www.npmjs.com/package/merong-docs) 安装 **Merong Docs**：
 
 ```sh
 paseo plugin install merong-docs
