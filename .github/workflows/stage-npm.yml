@@ -1,22 +1,55 @@
-name: Stage npm release
+name: Publish npm release
 
 on:
   workflow_dispatch:
-    inputs:
-      version:
-        description: "Version in package.json"
-        required: true
-        type: string
+  workflow_run:
+    workflows: ["Reader CI"]
+    types: [completed]
+    branches:
+      - main
 
 permissions: {}
 
 concurrency:
-  group: stage-npm-release
+  group: npm-release
   cancel-in-progress: false
 
 jobs:
+  resolve:
+    if: |
+      github.repository == 'imranshaiedi-byte/merong-docs' && (
+        github.event_name == 'workflow_dispatch' ||
+        (github.event.workflow_run.event == 'push' &&
+         github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.head_branch == 'main')
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.value }}
+      skip: ${{ steps.version.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: package.json
+          sparse-checkout-cone-mode: false
+      - name: Read the package version and skip published releases
+        id: version
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          echo "value=$version" >> "$GITHUB_OUTPUT"
+          if npm view "merong-docs@$version" version >/dev/null 2>&1; then
+            echo "::notice::merong-docs@$version is already on npm; skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
   package:
-    if: github.repository == 'imranshaiedi-byte/merong-docs' && github.ref == 'refs/heads/main'
+    needs: resolve
+    if: needs.resolve.outputs.skip != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     permissions:
@@ -25,6 +58,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
@@ -32,7 +66,8 @@ jobs:
           package-manager-cache: false
       - name: Check version and CI
         env:
-          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_VERSION: ${{ needs.resolve.outputs.version }}
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
           GH_TOKEN: ${{ github.token }}
         run: |
           node --input-type=module <<'NODE'
@@ -48,10 +83,10 @@ jobs:
           assert.equal(lock.packages[""].version, version);
           NODE
           run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
-            --branch main --event push --commit "$GITHUB_SHA" --status success \
+            --branch main --event push --commit "$RELEASE_SHA" --status success \
             --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           if [[ -z "$run_id" ]]; then
-            echo "::error::Reader CI must pass on the exact main commit before staging."
+            echo "::error::Reader CI must pass on the exact main commit before publishing."
             exit 1
           fi
       - name: Set up the Rust WASM build
@@ -61,7 +96,7 @@ jobs:
       - run: npm ci --include=dev --ignore-scripts
       - name: Build and verify the release archive
         env:
-          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_VERSION: ${{ needs.resolve.outputs.version }}
         run: |
           npm exec --yes --package=@getpaseo/cli@0.17.5 -- npm run check:package -- --paseo --keep
           sha512sum "merong-docs-$RELEASE_VERSION.tgz" > SHA512SUMS
@@ -69,14 +104,14 @@ jobs:
         with:
           name: npm-release
           path: |
-            merong-docs-${{ inputs.version }}.tgz
+            merong-docs-${{ needs.resolve.outputs.version }}.tgz
             SHA512SUMS
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
 
-  stage:
-    needs: package
+  publish:
+    needs: [resolve, package]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -89,11 +124,11 @@ jobs:
       - uses: actions/download-artifact@v8.0.2
         with:
           name: npm-release
-      - name: Stage the verified archive with npm
+      - name: Publish the verified archive to npm
         env:
-          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_VERSION: ${{ needs.resolve.outputs.version }}
         run: |
           sha512sum --check SHA512SUMS
-          npm exec --yes --package=npm@11.21.3 -- npm stage publish \
-            "./merong-docs-$RELEASE_VERSION.tgz" --ignore-scripts --tag latest
-          echo "Merong Docs $RELEASE_VERSION is staged for maintainer approval on npm." >> "$GITHUB_STEP_SUMMARY"
+          npm exec --yes --package=npm@11.21.3 -- npm publish \
+            "./merong-docs-$RELEASE_VERSION.tgz" --ignore-scripts --access public
+          echo "Merong Docs $RELEASE_VERSION is published on npm." >> "$GITHUB_STEP_SUMMARY"

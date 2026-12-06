@@ -16,5 +16,6 @@
 ## 发布
 
 - 经用户确认后推送 `main`。发布前同步 `package.json` 和 `package-lock.json` 的版本，运行 `npm run check:package -- --paseo` 并确认 GitHub CI 通过。
-- `main` 的 CI 通过后，可通过 `gh workflow run stage-npm.yml --ref main -f version=<版本>` 用 OIDC 暂存发布包，或使用 `npm run check:package -- --keep` 生成验证后的 `.tgz` 后手动执行 `npm publish ./merong-docs-<版本>.tgz --access public --ignore-scripts`。
+- `main` 的 CI 通过后，`stage-npm.yml` 会自动用 OIDC 发布 `package.json` 中的版本；该版本已在 npm 上时跳过。也可手动执行 `gh workflow run stage-npm.yml --ref main`，或使用 `npm run check:package -- --keep` 生成验证后的 `.tgz` 后手动执行 `npm publish ./merong-docs-<版本>.tgz --access public --ignore-scripts`。
+- 自动发布依赖 npm 包的 Trusted Publisher 配置指向本仓库的 `stage-npm.yml`；重命名该文件时需同步更新 npm 配置。
 - 插件界面支持简体中文，其他语言回退到英文。
