@@ -4,7 +4,7 @@
   "description": "Preview Markdown, PDF, Word, Excel, and PowerPoint files in Paseo.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Fu021/merong-docs.git"
+    "url": "git+https://github.com/imranshaiedi-byte/merong-docs.git"
   },
   "type": "module",
   "engines": {
