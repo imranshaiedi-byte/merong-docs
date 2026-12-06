@@ -6,7 +6,6 @@ import { join } from "node:path";
 import { loadMarkdownInfo, loadMarkdownSource, findMarkdownLines } from "../server/markdown-index";
 import { loadMarkdownPage } from "../server/markdown-page";
 import { inlineReferenceLinks } from "../shared/markdown-references";
-import { readingBlocks } from "../shared/reading-blocks";
 import { markdownSearchPageSize } from "../shared/contracts";
 import { markdownSourceLocation } from "../shared/markdown-source-location";
 
@@ -146,11 +145,6 @@ test("keeps CRLF crossing an index buffer and handles empty files and unterminat
   const result = await loadMarkdownSource(root, path, 1);
   assert.deepEqual(result.lines.map(({ text, ending }) => [text, ending]), [[giant, "\r\n"], ["第二行", "\r"], ["third", ""]]);
   assert.equal((await loadMarkdownInfo(root, path)).lineCount, 3);
-});
-
-test("keeps left, center and right Markdown column alignment in enhanced previews", () => {
-  const blocks = readingBlocks("| A | B | C |\n| :--- | :---: | ---: |\n| 1 | 2 | 3 |", [], new Map());
-  assert.deepEqual(blocks, [{ kind: "table", rows: [["A", "B", "C"], ["1", "2", "3"]], alignment: ["left", "center", "right"] }]);
 });
 
 test("jumps into a deep Markdown table or code fence while retaining its preview structure", async (context) => {

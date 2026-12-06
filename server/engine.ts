@@ -1,6 +1,5 @@
 import { Worker } from "node:worker_threads";
 import documentWorker from "./generated/document-worker";
-import mathWorker from "./generated/math-worker";
 import { officeDirectory } from "./office-location";
 import type { EngineRequest, EngineResponse, EngineResults } from "./worker-protocol";
 
@@ -72,18 +71,16 @@ function createWorkerQueue(source: string, timeout = 20_000, findDirectory?: () 
 }
 
 export function createEngine() {
-  const math = createWorkerQueue(mathWorker, 20_000, officeDirectory);
   const document = createWorkerQueue(documentWorker, 20_000, officeDirectory);
   const office = createWorkerQueue(documentWorker, 20_000, officeDirectory);
   const search = createWorkerQueue(documentWorker, 5_000, officeDirectory);
-  const queues = { math, document, pdf: document, "pdf-layout": document, "pdf-text": document, "pdf-search": search,
+  const queues = { document, pdf: document, "pdf-layout": document, "pdf-text": document, "pdf-search": search,
     office, "office-layout": office, "office-text": office, "office-search": search, worksheet: office,
     "markdown-search": search, "worksheet-search": search };
   return {
     dispatch: <Request extends EngineRequest>(request: Request) =>
       queues[request.kind].dispatch(request),
     stop: () => {
-      math.stop();
       document.stop();
       office.stop();
       search.stop();

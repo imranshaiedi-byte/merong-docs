@@ -1,24 +1,19 @@
 <img src="assets/icon.png" alt="" width="96">
 
-# Omni Reader
+# Merong Docs
 
 [简体中文](README.zh-CN.md)
 
-Omni Reader renders LaTeX as assistant replies stream and adds read-only document previews to Paseo.
-
-![Paseo Omni Reader cover with an inline fraction, a formula table, a centered equation, and links to notes and a PDF](assets/cover-en.png)
+Merong Docs adds read-only document previews to Paseo.
 
 ## What you can read
 
-- **Assistant replies.** Complete formulas render during streaming. Inline fractions have room to show their numerator and denominator, and standalone equations are centered. Chinese text can appear in scripts, fractions, arrow labels, and matrices. Tables size their columns to their content and center when they fit. Wide tables and long code scroll horizontally. Click or tap a formula to preview it and copy its LaTeX. The preview keeps a **Copy LaTeX source** button. On desktop, hover for a quick look at the source. The sparkle button below an enhanced reply returns it to Paseo’s Markdown and turns into a plain-text button there; hover either for **Restore original reply** or **Resume rendering**. Turn **Reader → Reply view toggle** off to remove the button entirely. Paseo provides the turn footer in both views. Inline and display formulas follow Paseo’s content font size. Choose a separate size preset from 50% to 200% for each in the plugin settings.
-- **Workspace files.** Open Markdown (`.md`, `.markdown`, `.mdown`, `.mkd`, `.mkdn`, `.mdwn`), `.pdf`, `.docx`, `.xlsx`, and `.pptx` from chat links or the file tree. Paseo’s **Open location** settings let you choose the main panel or side pane separately for chat links and file tree selections. Each viewer shows **Omni Reader** and the file size above the controls. Markdown also shows the line count, uses the same formula settings as chat, and loads large documents as you read. On desktop, rendered Markdown follows Paseo’s **Appearance → Content width** setting.
+- **Workspace files.** Open Markdown (`.md`, `.markdown`, `.mdown`, `.mkd`, `.mkdn`, `.mdwn`), `.pdf`, `.docx`, `.xlsx`, and `.pptx` from chat links or the file tree. Paseo’s **Open location** settings let you choose the main panel or side pane separately for chat links and file tree selections. Each viewer shows the file size above the controls, and Markdown also shows the line count. On desktop, rendered Markdown follows Paseo’s **Appearance → Content width** setting.
 - **Continuous pages.** PDF and formatted Office pages stack vertically. At 100%, each entire page fits the preview with either its width or height filling the available space. Drag the zoom slider or enter a percentage from 25% to 400%. Hover over toolbar icons for labels. Scroll with the mouse wheel and drag to pan. Hold `Ctrl` or `⌘` while scrolling to zoom around the pointer. Press `+`, `-`, or `0` with the preview focused to zoom in, zoom out, or fit the page. The same keys work with `Ctrl` or `⌘` while the pointer is over the preview. With the preview focused, use the arrow keys to pan or `Page Up` and `Page Down` to scroll vertically. On native clients, pinch to zoom and pan with one finger.
 - **Excel worksheets.** Read sheets in a scrollable grid with row and column headings, workbook tabs, merged cells, and basic cell styling. Columns expand to fit their contents and long text wraps onto taller rows. The same desktop zoom and scrolling shortcuts work here, with `0` restoring 100%. Turn on **Pan worksheet** to drag in any direction, or drag with the middle mouse button. Pinch to zoom and drag with one finger on a phone.
 - **External editing.** In Paseo Desktop, **Open externally** opens the original file in the system’s default app when the workspace is on the local daemon. Browsers and remote desktop workspaces download a copy. On iOS and Android, the action hands a copy to the system share sheet. On Android builds where sharing is unavailable, use **Download** from Paseo’s file menu.
 
-Fenced code blocks in enhanced replies and rendered Markdown use syntax highlighting for languages such as Bash, PowerShell, Python, TypeScript, and Rust. Use `console` or `terminal` for shell transcripts. Very long blocks and blocks with unknown language labels display as plain text.
-
-Codex visualization references to workspace HTML files open through Paseo’s built-in HTML viewer. References to ChatGPT-only resources show a readable label and indicate where to view them. The original reply and Markdown source preserve the original references.
+Fenced code blocks in rendered Markdown use syntax highlighting for languages such as Bash, PowerShell, Python, TypeScript, and Rust. Use `console` or `terminal` for shell transcripts. Very long blocks and blocks with unknown language labels display as plain text.
 
 Markdown supports in-document links and a numbered, read-only source view. Wide desktop and tablet panels open with the preview on the left and the source on the right. On phones and in narrow panels, select **Split preview and source** to show the preview above the source. An open split adapts as the panel resizes. Scroll either pane to move the other with it. A block’s source button briefly highlights its original lines and scrolls to them when they are outside the view. Select source text directly to copy it. The preview also shows YAML front matter and respects the author’s table alignment.
 
@@ -28,7 +23,7 @@ PDF and formatted Office previews share the Markdown find controls and highlight
 
 ### Desktop shortcuts
 
-Set each shortcut under **Settings → Plugins → Omni Reader → Reader → Keyboard shortcuts**. Choose a preset, enter a custom keyboard combination, or select **No shortcut**. Restore a single binding with **Default** or all bindings with **Restore all shortcuts**. The wheel and held-drag actions use a choice of modifier keys. Panning also offers `Space`.
+Set each shortcut under **Settings → Plugins → Merong Docs → Reader → Keyboard shortcuts**. Choose a preset, enter a custom keyboard combination, or select **No shortcut**. Restore a single binding with **Default** or all bindings with **Restore all shortcuts**. The wheel and held-drag actions use a choice of modifier keys. Panning also offers `Space`.
 
 | Action | Default | Where it works |
 | --- | --- | --- |
@@ -42,31 +37,23 @@ Set each shortcut under **Settings → Plugins → Omni Reader → Reader → Ke
 
 Standard control keys still work. For example, `Enter` commits a page number or percentage and the focused zoom slider uses arrows and `Home` / `End`.
 
-| Markdown preview and source | PDF, Office, and shortcuts |
-| --- | --- |
-| ![Rendered Markdown alongside synchronized, numbered source](assets/markdown-en.png) | ![PDF, Word, Excel, and PowerPoint previews above the settings for forced drag and wheel zoom](assets/documents-en.png) |
-
 ## Install
 
-Use Paseo 0.17.5 or newer on the client and daemon. Paseo 0.17.5 is the first release that preserves native reply actions, including branching and turn statistics, alongside enhanced replies. Install **Omni Reader** from the Paseo marketplace or run:
+Use Paseo 0.17.5 or newer on the client and daemon. Install **Merong Docs** from the Paseo marketplace, or install this checkout directly:
 
 ```sh
-paseo plugin add fu021/omni-reader
+paseo plugin install /path/to/merong-docs
 ```
 
 To build and install from GitHub, set up Node.js 22 or later, npm and the Rust tools listed below on the daemon host.
 
-```sh
-paseo plugin install github:Fu021/paseo-omni-reader
-```
-
-Paseo uses your saved file associations for chat links and the file tree. When Paseo asks which viewer to use, choose Omni Reader and remember the choice. Plugin controls are in Simplified Chinese when Paseo uses Simplified Chinese, and in English for other locales.
+Paseo uses your saved file associations for chat links and the file tree. When Paseo asks which viewer to use, choose Merong Docs and remember the choice. Plugin controls are in Simplified Chinese when Paseo uses Simplified Chinese, and in English for other locales.
 
 On a phone, previews open in Paseo’s file panel. Use Paseo’s × to close the preview.
 
 ## Data and limits
 
-The Paseo daemon reads files inside the active workspace and sends rendered document content to the connected client. The npm package includes the WebAssembly engines and a Simplified Chinese font shared by formulas, Word, and PowerPoint. Formatted Word and PowerPoint previews can use installed fonts on the daemon host, including compatible alternatives when a family is missing or has fewer styles. The bundled Simplified Chinese font remains available for fallback. Font availability can change line breaks or page layout. The first formatted preview converts the whole document to PDF, so large presentations can take longer. The conversion process exits before page rendering begins. Turning pages, searching, and selecting text reuse the cached PDF. Some embedded charts may render differently or appear blank. Word and PowerPoint offer a basic text preview when formatted layout is unavailable. Failed formulas keep their source and offer a retry.
+The Paseo daemon reads files inside the active workspace and sends rendered document content to the connected client. The package includes a Simplified Chinese font for Word and PowerPoint previews. Formatted Word and PowerPoint previews can use installed fonts on the daemon host, including compatible alternatives when a family is missing or has fewer styles. Font availability can change line breaks or page layout. The first formatted preview converts the whole document to PDF, so large presentations can take longer. The conversion process exits before page rendering begins. Turning pages, searching, and selecting text reuse the cached PDF. Some embedded charts may render differently or appear blank. Word and PowerPoint offer a basic text preview when formatted layout is unavailable.
 
 | Format | File size | Other limits |
 | --- | --- | --- |
@@ -77,8 +64,8 @@ The Paseo daemon reads files inside the active workspace and sends rendered docu
 
 The file size and line count follow Paseo’s interface font size. In the browser and desktop client, Markdown source follows Paseo’s code font, code size, and syntax colors. The native source view uses the platform monospace font and follows system text scaling.
 
-For development, run `npm ci --include=dev --ignore-scripts`, `npm run typecheck`, `npm test`, and `npm run test:office`. `npm run test:large` generates near-limit documents and checks first content and subsequent navigation timings. GitHub Actions checks the release archive on Linux with Node.js 22 and 24 using an isolated home, an empty executable path and an offline npm install. See the marketplace overviews in [English](OVERVIEW.md) and [简体中文](OVERVIEW.zh-CN.md).
+For development, run `npm ci --include=dev --ignore-scripts`, `npm run typecheck`, `npm test`, and `npm run test:office`. `npm run test:large` generates near-limit documents and checks first content and subsequent navigation timings.
 
 Source builds require Rust 1.92 or later with the `wasm32-unknown-unknown` target and `wasm-bindgen-cli` 0.2.115. `npm run pack:release` builds the npm archive with the compiled workers and locked dependencies. `npm run check:package` installs the archive offline with lifecycle scripts disabled and exercises the packaged readers. Running from the npm package requires no Rust toolchain or Office installation.
 
-Rust handles worksheet XML, styles and sizing, Markdown headings, references and table boundaries, formula layout and PNG output, and page JPEG encoding. Markdown stays interactive in the client through the streaming parser. PDFium draws PDF pages and provides the text positions used to select, copy, and find text. Word and PowerPoint share the [office2pdf 0.11.1](https://github.com/developer0hye/office2pdf/tree/v0.11.1) layout engine. Formula layout uses [RaTeX](https://github.com/erweixin/RaTeX) with KaTeX outlines and [Noto Sans SC](https://github.com/inkbar/fonts).
+Rust handles worksheet XML, styles and sizing, Markdown headings, references and table boundaries, and page JPEG encoding. Markdown stays interactive in the client through the streaming parser. PDFium draws PDF pages and provides the text positions used to select, copy, and find text. Word and PowerPoint share the [office2pdf 0.11.1](https://github.com/developer0hye/office2pdf/tree/v0.11.1) layout engine.

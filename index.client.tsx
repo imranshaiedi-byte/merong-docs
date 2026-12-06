@@ -1,5 +1,4 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
-import { registerAssistantReading } from "./client/markdown";
 import { fileReader } from "./client/file-reader";
 import { messages } from "./client/messages";
 import { OfficePanel, PdfPanel } from "./client/pdf-panel";
@@ -32,7 +31,6 @@ export default function contribute(client: PluginClientContext) {
       id: "markdown", title: messages.message("markdown"), icon: "BookOpenText",
       ...defaultReader, ...markdownNavigation, files: { extensions: markdownExtensions }, Component: markdownReader,
     }),
-    registerAssistantReading(client),
   ];
   return () => { for (const remove of registrations.reverse()) remove(); };
 }

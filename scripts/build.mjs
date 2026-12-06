@@ -15,14 +15,14 @@ await Promise.all([
 ]);
 await import("./prepare-office.mjs");
 
-await Promise.all(["math", "document"].map(async (kind) => {
+await Promise.all(["document"].map(async (kind) => {
   const result = await build({
     entryPoints: ["server/worker-entry.ts"],
     bundle: true,
     platform: "node",
     format: "cjs",
     target: "node20",
-    define: { "import.meta.url": '""', __OMNI_MATH_WORKER__: String(kind === "math") },
+    define: { "import.meta.url": '""' },
     minify: true,
     legalComments: "inline",
     loader: { ".wasm": "binary" },

@@ -89,28 +89,18 @@ export function Toolbar({ theme, children, filePanel, lines, nativePrimary }: {
   const close = !native && filePanel && !filePanel.layout.compact ? tab?.close : undefined;
   return (
     <View style={background}>
-      {filePanel && (
-        <View testID="omni-reader-brand" style={[row, { flexWrap: "nowrap", gap: 8 }]}>
-          <View testID="omni-reader-icon" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-            pointerEvents="none" style={{ flexShrink: 0 }}>
-            <Icon icon={readerIcon} size={32} />
-          </View>
-          <Text numberOfLines={1}
-            style={{ flexShrink: 1, minWidth: 0, color: theme.colors.foreground, fontSize: 15, fontWeight: "600" }}>
-            Omni Reader
-          </Text>
-          <View testID={lines === undefined ? "omni-file-metadata" : "omni-markdown-metadata"}
-            style={{ marginLeft: "auto", flexShrink: 1, minWidth: 0 }}>
-            <ReaderFileBadge size={filePanel.file.size} lines={lines} />
-          </View>
-          {close && <Control icon="X" title={t("closeReader")} theme={theme} compact={false} onPress={close} />}
-        </View>
-      )}
       {native && nativePrimary && (
         <View style={[row, { paddingBottom: 0 }]}>{nativePrimary}</View>
       )}
       <View style={row}>
         {children}
+        {filePanel && (
+          <View testID={lines === undefined ? "omni-file-metadata" : "omni-markdown-metadata"}
+            style={{ marginLeft: "auto", flexShrink: 1, minWidth: 0 }}>
+            <ReaderFileBadge size={filePanel.file.size} lines={lines} />
+          </View>
+        )}
+        {close && <Control icon="X" title={t("closeReader")} theme={theme} compact={false} onPress={close} />}
       </View>
     </View>
   );

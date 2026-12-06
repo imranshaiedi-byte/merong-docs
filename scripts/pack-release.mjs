@@ -52,18 +52,15 @@ const manifest = JSON.parse(readFileSync("paseo-plugin.json", "utf8"));
 const metadata = JSON.parse(readFileSync("package.json", "utf8"));
 for (const path of [
   "paseo-plugin.json", "index.client.tsx", "index.server.ts", "OVERVIEW.md", "OVERVIEW.zh-CN.md",
-  "server/generated/math-worker.ts", "server/generated/document-worker.ts", "server/office-worker.cjs",
+  "server/generated/document-worker.ts", "server/office-worker.cjs",
   "server/office-fonts.cjs",
   "server/generated/rust-reader.cjs", "server/generated/rust-reader_bg.wasm",
   ...["APACHE", "IJG", "MIT"].map((name) => `server/generated/jpeg-encoder-LICENSE-${name}.txt`),
-  "server/generated/KaTeX-OFL.txt", "server/generated/KaTeX-FONT_NOTICE.txt",
   "server/generated/markdown-rs-LICENSE.txt",
-  "server/licenses/RaTeX.txt",
-  "server/generated/resvg-LICENSE-APACHE.txt", "server/generated/resvg-LICENSE-MIT.txt",
   "server/generated/NotoSansSC-Regular.otf", "server/generated/NotoSansSC-OFL.txt",
   "vendor/office2pdf/office2pdf.cjs", "vendor/office2pdf/office2pdf_bg.wasm", "vendor/office2pdf/LICENSE",
   "vendor/office2pdf/OFL-1.1.txt", "vendor/office2pdf/Selawik-LICENSE.txt", "vendor/office2pdf/DrawingML-LICENSE.txt",
-  officePreparation, manifest.icon, ...manifest.media,
+  officePreparation, manifest.icon, ...(manifest.media ?? []),
 ]) {
   assert.ok(files.has(path), `Missing from the npm package: ${path}`);
 }

@@ -1,16 +1,10 @@
 import { parentPort } from "node:worker_threads";
 import type { EngineRequest, EngineResponse, EngineResults } from "./worker-protocol";
 
-declare const __OMNI_MATH_WORKER__: boolean;
-
 parentPort?.on("message", async (request: EngineRequest) => {
   try {
     let result: EngineResults[keyof EngineResults];
-    if (__OMNI_MATH_WORKER__) {
-      if (request.kind !== "math") throw new Error("Invalid formula request.");
-      const { rasterizeFormulas } = await import("./math-engine");
-      result = await rasterizeFormulas(request.formulas, request.color, request.platform);
-    } else if (request.kind === "pdf" || request.kind === "pdf-layout") {
+    if (request.kind === "pdf" || request.kind === "pdf-layout") {
       const { rasterizePdf, inspectPdf } = await import("./pdf-engine");
       result = request.kind === "pdf-layout"
         ? await inspectPdf(request.root, request.path)

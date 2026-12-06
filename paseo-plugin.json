@@ -1,17 +1,12 @@
 {
-  "id": "paseo-omni-reader",
-  "name": "Omni Reader",
-  "description": "Read LaTeX in live replies and preview Markdown, PDF, and Office files in Paseo.",
+  "id": "merong-docs",
+  "name": "Merong Docs",
+  "description": "Preview Markdown, PDF, Word, Excel, and PowerPoint files in Paseo.",
   "icon": "assets/icon.png",
-  "media": [
-    "assets/cover-en.png",
-    "assets/markdown-en.png",
-    "assets/documents-en.png"
-  ],
   "translations": {
     "zh-CN": {
-      "name": "Omni Reader",
-      "description": "在 Paseo 中阅读流式回复里的 LaTeX，预览 Markdown、PDF 和 Office 文件。"
+      "name": "Merong Docs",
+      "description": "在 Paseo 中预览 Markdown、PDF、Word、Excel 和 PowerPoint 文件。"
     }
   },
   "requirements": { "paseo": ">=0.17.5" },

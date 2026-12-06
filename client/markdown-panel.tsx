@@ -11,9 +11,7 @@ import { findFormulas, lineOffsets, markdownParser } from "../shared/markdown-ma
 import { inlineReferenceLinks, markdownReferences } from "../shared/markdown-references";
 import { markdownSourceLocation } from "../shared/markdown-source-location";
 import { Control, ReadError, Toolbar, useFileGeneration } from "./controls";
-import { shouldReplaceAssistant } from "./assistant-turn";
 import { ExternalFileAction } from "./external-file";
-import { RichMarkdown } from "./markdown";
 import { bindMarkdownScroll } from "./markdown-scroll";
 import { ReaderFindBar, useMarkdownFind, useReaderFindShortcuts, useReaderFindVisibility, type MarkdownMatch } from "./reader-find";
 import { messages } from "./messages";
@@ -658,10 +656,7 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
                   style={[contentFrame, readingWidth, { flexDirection: "row", gap: 4 }]}
                   {...(web ? { dataSet: { previewIndex: String(index), sourceFirst: String(item.first), sourceLast: String(item.last) } } : {})}>
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    {shouldReplaceAssistant(item.text) || (platform !== "web" && anchors.size > 0 && /\]\(<?#/.test(item.text))
-                      ? <RichMarkdown theme={theme} compact={compact} text={item.text} hostId={host.id}
-                          anchors={platform === "web" ? undefined : anchors} />
-                      : <Markdown>{item.text}</Markdown>}
+                    <Markdown>{item.text}</Markdown>
                   </View>
                   <Control title={t("showBlockSource")} icon="Code2" theme={theme} compact={compact} small
                     onPress={() => showBlockSource({ first: item.first, last: item.last })} />

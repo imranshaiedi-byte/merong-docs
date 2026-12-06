@@ -1,14 +1,11 @@
 import { Fragment, useState } from "react";
 import { useSettings, useTranslation } from "@getpaseo/plugin/client";
-import { SettingsAction, SettingsCard, SettingsInput, SettingsSection, SettingsSelect, SettingsSwitch } from "@getpaseo/plugin/client/ui";
+import { SettingsAction, SettingsCard, SettingsInput, SettingsSection, SettingsSelect } from "@getpaseo/plugin/client/ui";
 import { readerSettings } from "../shared/reader-settings";
 import { allowedShortcut, conflictingShortcut, defaultModifiers, keyboardShortcuts, modifierChoices, normalizeShortcut,
   type KeyboardShortcut, type ModifiedShortcut, type ReaderShortcuts } from "../shared/reader-shortcuts";
 import { messages } from "./messages";
 
-const sizeFields = ["inlineFormulaSize", "displayFormulaSize"] as const;
-const sizePresets = ["50", "70", "85", "90", "100", "115", "125", "135", "160", "180", "200"];
-const presetOptions = sizePresets.map((value) => ({ value, label: `${value}%` }));
 const findActions = ["find", "closeFind", "nextMatch", "previousMatch"] as const;
 const zoomActions = ["zoomIn", "zoomOut", "resetZoom", "wheelZoom"] as const;
 const navigationActions = ["forcePan", "panUp", "panDown", "panLeft", "panRight", "scrollPageUp", "scrollPageDown", "closeCellMenu"] as const;
@@ -117,35 +114,13 @@ export function ReaderSettings() {
 
   return (
     <>
-    <SettingsSection title={t("formulaSettings")}>
-      <SettingsCard>
-        {sizeFields.map((field) => {
-          const value = ready ? settings.values[field] : "—";
-          const options = !ready || sizePresets.includes(value) ? presetOptions
-            : [...presetOptions, { value, label: `${value}%` }].sort((left, right) => Number(left.value) - Number(right.value));
-          return <SettingsSelect key={field} label={t(field)} hint={t("formulaSizeHint")} value={value} options={options}
-            disabled={!ready || settings.saving} onValueChange={(next) => {
-              if (ready && next !== value && !settings.saving) {
-                void settings.save({ ...settings.values, [field]: next }, settings.revision);
-              }
-            }} />;
-        })}
-        {error && (
-          <SettingsAction label={t("readerSettingsError")}
-            actionLabel={t(settings.status === "invalid" ? "resetFormulaSize" : "reloadFormulaSize")} disabled={settings.saving}
-            onPress={() => { void recover(); }} />
-        )}
-      </SettingsCard>
-    </SettingsSection>
     <SettingsSection title={t("readerSettings")}>
       <SettingsCard>
-        <SettingsSwitch label={t("showReplyToggle")} hint={t("showReplyToggleHint")}
-          value={ready ? settings.values.showReplyToggle : true} disabled={disabled}
-          onValueChange={(value) => {
-            if (settings.status === "ready" && !settings.saving) {
-              void settings.save({ ...settings.values, showReplyToggle: value }, settings.revision);
-            }
-          }} />
+        {error && (
+          <SettingsAction label={t("readerSettingsError")}
+            actionLabel={t(settings.status === "invalid" ? "resetReaderSettings" : "reloadReaderSettings")}
+            disabled={disabled} onPress={() => { void recover(); }} />
+        )}
       </SettingsCard>
     </SettingsSection>
     <SettingsSection title={t("keyboardSettings")} info={t("keyboardSettingsHint")}>

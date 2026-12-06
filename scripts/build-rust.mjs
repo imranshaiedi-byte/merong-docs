@@ -8,7 +8,7 @@ const root = new URL("../", import.meta.url);
 const manifest = new URL("rust/reader/Cargo.toml", root);
 const target = new URL("rust/reader/target/", root);
 const directory = new URL("server/generated/", root);
-const wasm = new URL("wasm32-unknown-unknown/release/omni_reader.wasm", target);
+const wasm = new URL("wasm32-unknown-unknown/release/merong_docs.wasm", target);
 const command = { cwd: root, stdio: "inherit" };
 
 execFileSync("cargo", ["build", "--locked", "--release", "--target", "wasm32-unknown-unknown",
@@ -24,9 +24,5 @@ const crate = (id) => dirname(metadata.packages.find(({ name }) => name === id).
 await Promise.all([
   ...["APACHE", "IJG", "MIT"].map((name) =>
     copyFile(join(crate("jpeg-encoder"), `LICENSE-${name}`), new URL(`jpeg-encoder-LICENSE-${name}.txt`, directory))),
-  ...["OFL", "FONT_NOTICE"].map((name) =>
-    copyFile(join(crate("ratex-katex-fonts"), "fonts", `${name}.txt`), new URL(`KaTeX-${name}.txt`, directory))),
   copyFile(join(crate("markdown"), "license"), new URL("markdown-rs-LICENSE.txt", directory)),
-  ...["APACHE", "MIT"].map((name) =>
-    copyFile(join(crate("resvg"), `LICENSE-${name}`), new URL(`resvg-LICENSE-${name}.txt`, directory))),
 ]);

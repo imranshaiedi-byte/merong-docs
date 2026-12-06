@@ -1,11 +1,10 @@
 import type { RpcOutput } from "@getpaseo/plugin";
 import type {
-  Formula, FormulaPlatform, MarkdownSearchOptions, PageRun, findDocumentText, findWorksheetText, readDocumentText, searchMarkdownFile,
-  readStructuredDocument, readWorksheet, renderFormulas, renderPdfPage,
+  MarkdownSearchOptions, PageRun, findDocumentText, findWorksheetText, readDocumentText, searchMarkdownFile,
+  readStructuredDocument, readWorksheet, renderPdfPage,
 } from "../shared/contracts";
 
 export type EngineRequest =
-  | { kind: "math"; color: string; platform: FormulaPlatform; formulas: Formula[] }
   | { kind: "pdf"; root: string; path: string; page: number; pixels: number }
   | { kind: "office"; key: string; data: Uint8Array; page: number; pixels: number }
   | { kind: "pdf-layout"; root: string; path: string }
@@ -20,7 +19,6 @@ export type EngineRequest =
   | { kind: "worksheet-search"; root: string; path: string; sheet: number; query: string; options: MarkdownSearchOptions };
 
 export interface EngineResults {
-  math: RpcOutput<typeof renderFormulas>;
   pdf: RpcOutput<typeof renderPdfPage>;
   office: EngineResults["pdf"];
   "pdf-layout": PageRun[];

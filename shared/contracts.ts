@@ -6,12 +6,6 @@ export { markdownExtensions, markdownSearchPageSize, maxFormulaLength, maxMarkdo
 
 export const pagedOfficeExtensions = ["docx", "pptx"];
 export const officeExtensions = [...pagedOfficeExtensions, "xlsx"];
-export const markdownKind = "rich-assistant-markdown";
-export const messageSchema = z.object({
-  text: z.string(),
-  phase: z.enum(["streaming", "complete"]).optional(),
-  messageId: z.string().optional(),
-});
 export const formulasPerRequest = 12;
 export const formulaImageUri = /^data:image\/(?:png|svg\+xml);base64,/;
 
@@ -167,16 +161,6 @@ const formulaImage = z.object({
   baseline: z.number().optional(),
 });
 export type FormulaImage = z.infer<typeof formulaImage>;
-
-export const renderFormulas = defineRpc({
-  name: "math.render",
-  input: z.object({
-    color: z.string().regex(/^#[0-9a-f]{6}$/i),
-    platform: formulaPlatform,
-    formulas: z.array(formulaSchema).min(1).max(formulasPerRequest),
-  }),
-  output: z.object({ images: z.array(formulaImage.nullable()) }),
-});
 
 const pageTarget = fileTarget.extend({
   page: z.number().int().min(1).max(1_000_000),

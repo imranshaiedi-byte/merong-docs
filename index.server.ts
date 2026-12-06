@@ -2,7 +2,7 @@ import { extname } from "node:path";
 import type { PluginServerContext } from "@getpaseo/plugin/server";
 import {
   findDocumentText, findWorksheetText, openWorkspaceFile, readDocumentLayout, readDocumentText, readMarkdownInfo, readMarkdownPage, readMarkdownSource,
-  readStructuredDocument, readWorksheet, renderFormulas, renderOfficePage, renderPdfPage, searchMarkdownFile,
+  readStructuredDocument, readWorksheet, renderOfficePage, renderPdfPage, searchMarkdownFile,
 } from "./shared/contracts";
 import { readerSettings } from "./shared/reader-settings";
 import { createEngine } from "./server/engine";
@@ -16,9 +16,6 @@ export default function contribute(server: PluginServerContext) {
   server.registerSettings(readerSettings);
   const engine = createEngine();
   const office = createOfficePreview(engine);
-  server.handle(renderFormulas, ({ formulas, color, platform }) =>
-    engine.dispatch({ kind: "math", formulas, color, platform }),
-  );
   server.handle(openWorkspaceFile, async ({ workspaceId, path }, { paseo }) => {
     await openWithDefaultApp(await workspaceDirectory(paseo, workspaceId), path);
     return { opened: true as const };

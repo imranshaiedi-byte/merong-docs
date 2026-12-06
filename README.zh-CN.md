@@ -1,24 +1,19 @@
 <img src="assets/icon.png" alt="" width="96">
 
-# Omni Reader
+# Merong Docs
 
 [English](README.md)
 
-Omni Reader 是 Paseo 阅览增强插件，提供流式聊天 LaTeX 排版和文档只读预览。
-
-![Paseo 英文回复中的行内分数、公式表格、居中公式和文件链接](assets/cover-en.png)
+Merong Docs 为 Paseo 提供只读文档预览。
 
 ## 阅览体验
 
-- **聊天公式。** 流式回复中的公式闭合后即可渲染。行内分数按分子和分母所需的高度排版，独立公式居中。角标、分数、箭头标注和矩阵里也能显示中文。表格按内容调整列宽，放得下时居中，宽表格和长代码各自横向滚动。点击或点按公式即可预览并复制 LaTeX，也可用预览里的**复制 LaTeX 原文**再次复制。桌面端悬停即可查看源码。点击增强回复下方的星形按钮可切回 Paseo 的 Markdown，该按钮随之变为纯文本图标，悬停可查看**还原原始回复**或**恢复增强渲染**。关闭**阅读器 → 回复视图切换按钮**可完全隐藏该按钮。两种视图都使用 Paseo 的回合页脚。行内和独立公式都跟随 Paseo 的内容字号，在插件设置中可分别选择 50% 至 200% 的字号档位。
-- **工作区文件。** 从聊天链接或文件树打开 Markdown（`.md`、`.markdown`、`.mdown`、`.mkd`、`.mkdn`、`.mdwn`）、`.pdf`、`.docx`、`.xlsx` 和 `.pptx`。在 Paseo 的「打开位置」里，可分别设置聊天链接和文件树打开在主面板还是侧边。各预览器在操作区上方显示 **Omni Reader** 和文件大小，Markdown 还显示行数。Markdown 使用与聊天相同的公式设置，长文档按需加载。桌面端的 Markdown 排版宽度跟随 Paseo 的「外观 → 内容宽度」。
+- **工作区文件。** 从聊天链接或文件树打开 Markdown（`.md`、`.markdown`、`.mdown`、`.mkd`、`.mkdn`、`.mdwn`）、`.pdf`、`.docx`、`.xlsx` 和 `.pptx`。在 Paseo 的「打开位置」里，可分别设置聊天链接和文件树打开在主面板还是侧边。各预览器在操作区上方显示文件大小，Markdown 还显示行数。桌面端的 Markdown 排版宽度跟随 Paseo 的「外观 → 内容宽度」。
 - **连续页面。** PDF 和带排版的 Office 预览按页上下排列。100% 时每页完整显示，宽度或高度贴合可用区域。拖动滑杆或输入 25% 至 400% 的百分比可调整缩放，鼠标悬停工具栏图标可查看提示。滚轮上下滚动，按住左键拖动平移。按住 `Ctrl` 或 `⌘` 滚动可围绕指针缩放。点击预览后按 `+`、`-`、`0` 放大、缩小或恢复适合页面，鼠标停在预览区时也可按住 `Ctrl` 或 `⌘` 使用这三个按键。点击预览后还可以用方向键平移，或按 `Page Up`、`Page Down` 上下滚动。原生 App 支持双指缩放和单指平移。
 - **Excel 工作表。** 在网格中双向滚动，按底部标签切换工作表。网格显示行号和列标，保留合并单元格和基础样式。列宽随内容扩展，长文本换行并增加行高。桌面端可使用同样的缩放和滚动快捷键，按 `0` 恢复 100%。开启「拖动表格」后可用左键向任意方向拖动，也可直接用鼠标中键拖动。手机上可双指缩放、单指平移。
 - **外部编辑。** 在 Paseo 桌面客户端中，本机守护进程上的文件可通过「在外部打开」交给系统默认应用打开原件。浏览器和桌面端的远程工作区下载副本。iOS 和 Android 通过系统分享交给其他 App。Android 系统分享不可用时，可从 Paseo 文件菜单下载副本。
 
-增强回复和 Markdown 排版预览中的围栏代码块支持 Bash、PowerShell、Python、TypeScript、Rust 等语言的语法高亮。终端会话可标记为 `console` 或 `terminal`。过长或语言标记无法识别的代码块按纯文本显示。
-
-Codex 对工作区 HTML 可视化文件的引用可用 Paseo 内置的 HTML 查看器打开。ChatGPT 专属资源的引用显示可读名称和查看提示。原始回复和 Markdown 源码保留原有引用。
+Markdown 排版预览中的围栏代码块支持 Bash、PowerShell、Python、TypeScript、Rust 等语言的语法高亮。终端会话可标记为 `console` 或 `terminal`。过长或语言标记无法识别的代码块按纯文本显示。
 
 Markdown 支持文档内链接和带行号的只读源码。桌面与平板的宽面板默认左侧显示排版预览，右侧显示源码。手机和窄面板可手动开启「分屏显示预览和源码」，上方为预览，下方为源码。已打开的分屏会随预览面板宽度自动调整排列。滚动任意一侧时另一侧会跟随。点预览块旁的源码按钮会短暂高亮对应原文，原文在视野外时会滚动到对应位置。源码可直接选择并复制文字。预览也会显示 YAML 文件头，并遵循表格的列对齐设置。
 
@@ -28,7 +23,7 @@ PDF 和 Office 排版预览使用与 Markdown 一致的查找控件，输入时�
 
 ### 桌面快捷键
 
-在「设置 → 插件 → Omni Reader → 阅读器 → 键盘快捷键」中，可逐项选择预设、输入自定义组合键或选择「不设置」。「默认」恢复单项键位，「恢复全部快捷键」仅恢复快捷键设置。滚轮缩放和强制拖动可选择修饰键，强制拖动也可选空格键。
+在「设置 → 插件 → Merong Docs → 阅读器 → 键盘快捷键」中，可逐项选择预设、输入自定义组合键或选择「不设置」。「默认」恢复单项键位，「恢复全部快捷键」仅恢复快捷键设置。滚轮缩放和强制拖动可选择修饰键，强制拖动也可选空格键。
 
 | 操作 | 默认键位 | 适用范围 |
 | --- | --- | --- |
@@ -48,25 +43,21 @@ PDF 和 Office 排版预览使用与 Markdown 一致的查找控件，输入时�
 
 ## 安装
 
-Paseo 客户端和守护进程均需 0.17.5 或更新版本。从 0.17.5 起，增强回复可以保留原生的分支和回合统计等操作。在 Paseo 插件市场安装 **Omni Reader**，也可运行以下命令。
+Paseo 客户端和守护进程均需 0.17.5 或更新版本。在 Paseo 插件市场安装 **Merong Docs**，也可直接安装本检出的目录。
 
 ```sh
-paseo plugin add fu021/omni-reader
+paseo plugin install /path/to/merong-docs
 ```
 
 从 GitHub 构建并安装时，守护进程主机需要 Node.js 22 或更高版本、npm 及下文列出的 Rust 工具。
 
-```sh
-paseo plugin install github:Fu021/paseo-omni-reader
-```
-
-聊天链接和文件树都使用 Paseo 已保存的文件关联。如果 Paseo 询问打开方式，选择 Omni Reader 并记住。Paseo 使用简体中文时显示中文插件控件，其余语言使用英文。
+聊天链接和文件树都使用 Paseo 已保存的文件关联。如果 Paseo 询问打开方式，选择 Merong Docs 并记住。Paseo 使用简体中文时显示中文插件控件，其余语言使用英文。
 
 在手机上，文件直接在 Paseo 的文件面板内预览。点击 Paseo 的 × 关闭预览。
 
 ## 数据和限制
 
-插件读取当前工作区内的文件，守护进程通过 Paseo 连接发送预览结果。npm 包内置 WebAssembly 引擎，公式、Word 和 PowerPoint 共用一份简体中文字体。Word 和 PowerPoint 排版可使用守护进程主机上已安装的字体。原字体缺失或字形不全时可使用兼容字体，内置简体中文字体用于兜底。主机字体差异可能影响换行和分页。首次打开排版预览时，会把整个文件转成 PDF，图片较多的演示文稿可能需要多等几秒。转换进程在开始绘制页面前退出，翻页、搜索和选取文字复用缓存的 PDF。部分嵌入图表可能与原件显示不同或留白。排版不可用时，Word 和 PowerPoint 可查看基本文本。渲染失败的公式会保留源码并提供重试。
+插件读取当前工作区内的文件，守护进程通过 Paseo 连接发送预览结果。npm 包内置 WebAssembly 引擎和一份简体中文字体，Word 和 PowerPoint 共用。Word 和 PowerPoint 排版可使用守护进程主机上已安装的字体。原字体缺失或字形不全时可使用兼容字体，内置简体中文字体用于兜底。主机字体差异可能影响换行和分页。首次打开排版预览时，会把整个文件转成 PDF，图片较多的演示文稿可能需要多等几秒。转换进程在开始绘制页面前退出，翻页、搜索和选取文字复用缓存的 PDF。部分嵌入图表可能与原件显示不同或留白。排版不可用时，Word 和 PowerPoint 可查看基本文本。
 
 | 格式 | 文件大小 | 其他限制 |
 | --- | --- | --- |
@@ -79,6 +70,6 @@ paseo plugin install github:Fu021/paseo-omni-reader
 
 开发时可运行 `npm ci --include=dev --ignore-scripts`、`npm run typecheck`、`npm test` 和 `npm run test:office`。`npm run test:large` 现场生成接近上限的文件，检查首屏和后续阅读耗时。从源码构建需 Rust 1.92 或更高版本、`wasm32-unknown-unknown` 编译目标及 `wasm-bindgen-cli` 0.2.115。GitHub Actions 在 Linux 上使用 Node.js 22 和 24 验证发布包，测试使用隔离的用户目录、空的命令路径和离线 npm 安装。使用 npm 包时无需另装 Rust 或 Office。
 
-Rust 负责工作簿的 XML、样式和尺寸，Markdown 的标题、引用和表格边界，公式排版和 PNG 输出，以及页面 JPEG 编码。客户端通过流式解析保持 Markdown 的交互。PDFium 负责绘制 PDF 页面，并提供选择、复制和搜索用的文字坐标。Word 和 PowerPoint 共用 [office2pdf 0.11.1](https://github.com/developer0hye/office2pdf/tree/v0.11.1)。公式用 [RaTeX](https://github.com/erweixin/RaTeX) 排版，字形来自 KaTeX 字体和 [Noto Sans SC](https://github.com/inkbar/fonts)。插件市场介绍备有[简体中文](OVERVIEW.zh-CN.md)与 [English](OVERVIEW.md) 版本。
+Rust 负责工作簿的 XML、样式和尺寸，Markdown 的标题、引用和表格边界，以及页面 JPEG 编码。客户端通过流式解析保持 Markdown 的交互。PDFium 负责绘制 PDF 页面，并提供选择、复制和搜索用的文字坐标。Word 和 PowerPoint 共用 [office2pdf 0.11.1](https://github.com/developer0hye/office2pdf/tree/v0.11.1)。插件市场介绍备有[简体中文](OVERVIEW.zh-CN.md)与 [English](OVERVIEW.md) 版本。
 
 `npm run pack:release` 生成包含渲染进程和锁定依赖的 npm 压缩包。`npm run check:package` 还会在临时目录安装该包，验证关闭生命周期脚本后仍可安装。

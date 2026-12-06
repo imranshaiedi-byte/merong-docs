@@ -1,12 +1,10 @@
-# Omni Reader
+# Merong Docs
 
-在 Paseo 里阅读流式回复中的 LaTeX，直接打开工作区文档。
+在 Paseo 里直接打开工作区文档。
 
-## 聊天和 Markdown
+## 文件预览
 
-支持行内分数、居中公式和公式内的中文。点击或点按公式即可查看并复制 LaTeX。Markdown 支持语法高亮、全文查找，以及与带行号的源码分屏联动。
-
-Codex 的工作区 HTML 可视化链接可在 Paseo 内置查看器中打开。ChatGPT 专属资源的引用显示可读名称，并提示前往 ChatGPT 查看。
+- **Markdown** 支持语法高亮、全文查找，以及与带行号的源码分屏联动。
 
 ## 文件预览
 
