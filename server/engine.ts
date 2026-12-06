@@ -3,7 +3,7 @@ import documentWorker from "./generated/document-worker";
 import { officeDirectory } from "./office-location";
 import type { EngineRequest, EngineResponse, EngineResults } from "./worker-protocol";
 
-function createWorkerQueue(source: string, timeout = 20_000, findDirectory?: () => Promise<string>) {
+function createWorkerQueue(timeout = 20_000) {
   let worker: Worker | undefined;
   let queue = Promise.resolve();
   let idle: ReturnType<typeof setTimeout> | undefined;
@@ -19,9 +19,9 @@ function createWorkerQueue(source: string, timeout = 20_000, findDirectory?: () 
 
   async function getWorker() {
     if (worker) return worker;
-    const directory = findDirectory && await findDirectory();
+    const directory = await officeDirectory();
     if (stopped) throw new Error("Reader stopped.");
-    const created = new Worker(source, {
+    const created = new Worker(documentWorker, {
       eval: true,
       execArgv: [],
       resourceLimits: { maxOldGenerationSizeMb: 192 },
@@ -71,9 +71,9 @@ function createWorkerQueue(source: string, timeout = 20_000, findDirectory?: () 
 }
 
 export function createEngine() {
-  const document = createWorkerQueue(documentWorker, 20_000, officeDirectory);
-  const office = createWorkerQueue(documentWorker, 20_000, officeDirectory);
-  const search = createWorkerQueue(documentWorker, 5_000, officeDirectory);
+  const document = createWorkerQueue(20_000);
+  const office = createWorkerQueue(20_000);
+  const search = createWorkerQueue(5_000);
   const queues = { document, pdf: document, "pdf-layout": document, "pdf-text": document, "pdf-search": search,
     office, "office-layout": office, "office-text": office, "office-search": search, worksheet: office,
     "markdown-search": search, "worksheet-search": search };

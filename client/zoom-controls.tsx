@@ -69,7 +69,7 @@ function ZoomSlider({ value, disabled, compact, theme, change }: {
       style={[
         {
           width: compact ? 104 : 116, minWidth: web ? 64 : 28, flexShrink: 1,
-          height: web ? compact ? 40 : 32 : 32, justifyContent: "center", opacity: disabled ? 0.45 : 1,
+          height: web && compact ? 40 : 32, justifyContent: "center", opacity: disabled ? 0.45 : 1,
         },
         web && ({ touchAction: "none", cursor: disabled ? "default" : "pointer" } as ViewStyle),
       ]}

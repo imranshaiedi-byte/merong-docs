@@ -4,15 +4,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useRpc, useTranslation, type PluginFilePanelProps } from "@getpaseo/plugin/client";
 import { copyText, Icon, Loading, ScrollView } from "@getpaseo/plugin/client/ui";
 import { findWorksheetText, readWorksheet, type Worksheet, type WorksheetMatch } from "../shared/contracts";
-import { Control, ReadError, Toolbar, useFileGeneration, type Theme } from "./controls";
+import { Control, isTabActive, ReadError, Toolbar, useFileGeneration, useReaderShortcuts, type Theme } from "./controls";
 import { ExternalFileAction } from "./external-file";
 import { messages } from "./messages";
 import { useNativeContacts } from "./native-contacts";
 import { ReaderFindBar, useFindResults, useReaderFindShortcuts, useReaderFindVisibility } from "./reader-find";
 import { useReaderNotice } from "./reader-notice";
-import { useReaderShortcuts } from "./reader-shortcuts";
 import { boundZoom, clamp, constrainGrid, panAndPinch, zoomAround, zoomGridScroll, type Contact, type Point, type Position, type Size } from "./viewport-geometry";
-import { bindWorksheetGrid, bindWorksheetMenuDismiss, focusReaderFind, readerSelection, setWebTitle } from "./web";
+import { applyWebTitle, bindWorksheetGrid, bindWorksheetMenuDismiss, focusReaderFind, readerSelection, setWebCursor } from "./web";
 import { ZoomControls } from "./zoom-controls";
 
 const gutter = 48;
@@ -207,7 +206,10 @@ function WorksheetGrid({ sheet, scale, theme, onZoom, focus, pinned, onPin, matc
       shortcuts: () => shortcuts.current,
       zoom: (...args) => gridActions.current.zoom(...args),
     });
-  }, [tabActive, web, shortcuts, dragMode]);
+  }, [tabActive, web, shortcuts]);
+  useLayoutEffect(() => {
+    if (web && tabActive) setWebCursor(gridViewport.current, dragMode ? "grab" : "");
+  }, [dragMode, tabActive, web]);
   function addressAt({ x, y }: Point): CellAddress | undefined {
     if (x < 0 || y < 0 || x >= viewport.width || y >= viewport.height) return;
     const column = frozenColumn !== undefined && x < frozenWidth ? frozenColumn
@@ -453,6 +455,7 @@ function renderCells(
   const cells = [];
   const covered = new Set<number>();
   const columnCount = sheet.columns.length;
+  const web = Platform.OS === "web";
   const renderCell = (row: number, column: number, lastRow = row, lastColumn = column) => {
     const cell = cellIndex.get(row)?.get(column);
     const style = cell ? sheet.styles[cell[3]] : undefined;
@@ -474,15 +477,15 @@ function renderCells(
         ...(highlighted ? { borderWidth: 2, borderColor: theme.colors.accent } : {}),
       }}>
         {cell?.[2] ? (
-          <Text selectable {...(Platform.OS === "web" ? { dataSet: { worksheetCellText: "" } } : {})}
-            ref={Platform.OS === "web" ? (node) => setWebTitle(node, cell[2]) : undefined}
+          <Text selectable {...(web ? { dataSet: { worksheetCellText: "" } } : {})}
+            ref={web ? (node) => applyWebTitle(node, cell[2]) : undefined}
             style={[{
               color: style?.color ?? (style?.fill ? "#181818" : theme.colors.foreground),
               textAlign: style?.align ?? (cell[4] ? "right" : "left"),
               fontSize, lineHeight: fontSize * 1.22,
               fontWeight: style?.bold ? "700" : "400", fontStyle: style?.italic ? "italic" : "normal",
               fontVariant: ["tabular-nums"],
-            }, Platform.OS === "web" && webCellText]}>
+            }, web && webCellText]}>
             {hits ? <CellMatches value={cell[2]} hits={hits} active={active} theme={theme} /> : cell[2]}
           </Text>
         ) : null}
@@ -533,7 +536,7 @@ export function WorksheetPanel(props: PluginFilePanelProps) {
   const generation = useFileGeneration(file);
   const panel = useRef<View>(null);
   const web = Platform.OS === "web";
-  const tabActive = (props.tab as typeof props.tab & { active?: boolean }).active !== false;
+  const tabActive = isTabActive(props.tab);
   const [selected, setSelected] = useState(0);
   const [scale, setScale] = useState(1);
   const [dragMode, setDragMode] = useState(false);

@@ -12,6 +12,8 @@ import { loadMarkdownInfo, loadMarkdownSource } from "./server/markdown-index";
 import { loadMarkdownPage } from "./server/markdown-page";
 import { workspaceDirectory } from "./server/workspace-file";
 
+const isPdf = (path: string) => extname(path).toLowerCase() === ".pdf";
+
 export default function contribute(server: PluginServerContext) {
   server.registerSettings(readerSettings);
   const engine = createEngine();
@@ -34,7 +36,7 @@ export default function contribute(server: PluginServerContext) {
   );
   server.handle(readDocumentLayout, async ({ workspaceId, path }, { paseo }) => {
     const root = await workspaceDirectory(paseo, workspaceId);
-    return extname(path).toLowerCase() === ".pdf"
+    return isPdf(path)
       ? engine.dispatch({ kind: "pdf-layout", root, path })
       : office.layoutStatus(root, path);
   });
@@ -46,12 +48,12 @@ export default function contribute(server: PluginServerContext) {
   );
   server.handle(readDocumentText, async ({ workspaceId, path, page }, { paseo }) => {
     const root = await workspaceDirectory(paseo, workspaceId);
-    return extname(path).toLowerCase() === ".pdf"
+    return isPdf(path)
       ? engine.dispatch({ kind: "pdf-text", root, path, page }) : office.text(root, path, page);
   });
   server.handle(findDocumentText, async ({ workspaceId, path, query, options }, { paseo }) => {
     const root = await workspaceDirectory(paseo, workspaceId);
-    return extname(path).toLowerCase() === ".pdf"
+    return isPdf(path)
       ? engine.dispatch({ kind: "pdf-search", root, path, query, options })
       : office.search(root, path, query, options);
   });

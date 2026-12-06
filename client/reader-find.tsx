@@ -4,15 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import type { RpcInput, RpcOutput } from "@getpaseo/plugin";
 import { useRpc, useTranslation } from "@getpaseo/plugin/client";
 import { markdownSearchPageSize, searchMarkdownFile, type MarkdownSearchOptions } from "../shared/contracts";
-import { Control, ReaderInput, type Theme } from "./controls";
+import { Control, ReaderInput, useReaderShortcuts, type Theme } from "./controls";
 import { messages } from "./messages";
-import { useReaderShortcuts } from "./reader-shortcuts";
 import { bindReaderFind, focusWebReader } from "./web";
 
 type SearchTarget = Pick<RpcInput<typeof searchMarkdownFile>, "workspaceId" | "path">;
 export type MarkdownMatch = RpcOutput<typeof searchMarkdownFile>["hits"][number];
-const emptyMatches: MarkdownMatch[] = [];
-const emptyResults: never[] = [];
+const empty: never[] = [];
 
 type FindActions = Omit<Parameters<typeof bindReaderFind>[3], "focusReader">;
 
@@ -41,7 +39,7 @@ export function useReaderFindShortcuts(root: RefObject<View | null>, testID: str
   }, [root, testID, enabled, viewport, shortcuts]);
 }
 
-export function useFindCriteria(open: boolean) {
+function useFindCriteria(open: boolean) {
   const [criteria, setCriteria] = useState({
     query: "", options: { matchCase: false, wholeWord: false, regex: false },
   });
@@ -83,7 +81,7 @@ export function useMarkdownFind(target: SearchTarget, fileKey: readonly unknown[
   const offset = Math.floor(selected / markdownSearchPageSize) * markdownSearchPageSize;
   const later = useQuery({ ...queryPage(offset), enabled: ready && !!offset });
   const page = offset ? later : first;
-  const hits = ready ? page.data?.hits ?? emptyMatches : emptyMatches;
+  const hits: MarkdownMatch[] = ready ? page.data?.hits ?? empty : empty;
   return {
     ...criteria, hits, active: hits[selected - offset], index: selected, total,
     changeQuery, toggle,
@@ -108,7 +106,7 @@ export function useFindResults<Match>(fileKey: readonly unknown[], open: boolean
     queryFn: () => search(settled),
     enabled: ready, staleTime: Infinity, gcTime: 30_000, retry: false,
   });
-  const matches = ready ? result.data?.matches ?? emptyResults : emptyResults;
+  const matches = ready ? result.data?.matches ?? empty : empty;
   const total = matches.length;
   const selected = Math.min(index, Math.max(0, total - 1));
   return {

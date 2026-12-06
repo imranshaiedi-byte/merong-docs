@@ -41,6 +41,7 @@
   },
   "dependencies": {
     "@hyzyla/pdfium": "3.0.0",
+    "@inkbar/fonts": "1.0.0",
     "@xmldom/xmldom": "0.9.12",
     "esbuild": "0.28.2",
     "markdown-it": "15.0.3",

@@ -1,6 +1,7 @@
 import { extname } from "node:path";
 import type { DocumentBlock, DocumentSection } from "../shared/contracts";
-import { children, descendants, loadOffice, officeFileLimit, plainText, relatedParts } from "./office-xml";
+import { pagedOfficeFileLimit } from "../shared/file-limits";
+import { children, descendants, loadOffice, plainText, relatedParts } from "./office-xml";
 import { withWorkspaceFile } from "./workspace-file";
 
 const maxSections = 32;
@@ -49,21 +50,19 @@ function limitPreview(sections: DocumentSection[]) {
     if (values.length > count) truncated = true;
     return values.slice(0, count);
   };
-  return {
-    sections: take(sections, maxSections).map(({ title, blocks }) => ({
-      title: title ? text(title, 250) : undefined,
-      blocks: take(blocks, maxBlocks).map((block): DocumentBlock => block.kind === "paragraph"
-        ? { ...block, text: text(block.text, 8_000) }
-        : { ...block, rows: take(block.rows, maxRows).map((row) => take(row, maxColumns).map((value) => text(value, 500))) }),
-    })),
-    get truncated() { return truncated; },
-  };
+  const limited = take(sections, maxSections).map(({ title, blocks }) => ({
+    title: title ? text(title, 250) : undefined,
+    blocks: take(blocks, maxBlocks).map((block): DocumentBlock => block.kind === "paragraph"
+      ? { ...block, text: text(block.text, 8_000) }
+      : { ...block, rows: take(block.rows, maxRows).map((row) => take(row, maxColumns).map((value) => text(value, 500))) }),
+  }));
+  return { sections: limited, truncated };
 }
 
 export function loadStructuredDocument(root: string, path: string) {
   const extension = extname(path).slice(1).toLowerCase();
   return withWorkspaceFile(root, path, ["docx", "pptx"], async (file, size) => {
-    if (size > officeFileLimit) throw new Error("Document exceeds the preview limit.");
+    if (size > pagedOfficeFileLimit) throw new Error("Document exceeds the preview limit.");
     const documents = await loadOffice(await file.readFile(), (path) => importantPart.test(path));
     return limitPreview(extension === "docx" ? wordSections(documents) : slideSections(documents));
   });

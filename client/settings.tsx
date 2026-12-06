@@ -114,15 +114,15 @@ export function ReaderSettings() {
 
   return (
     <>
-    <SettingsSection title={t("readerSettings")}>
-      <SettingsCard>
-        {error && (
+    {error && (
+      <SettingsSection title={t("readerSettings")}>
+        <SettingsCard>
           <SettingsAction label={t("readerSettingsError")}
             actionLabel={t(settings.status === "invalid" ? "resetReaderSettings" : "reloadReaderSettings")}
             disabled={disabled} onPress={() => { void recover(); }} />
-        )}
-      </SettingsCard>
-    </SettingsSection>
+        </SettingsCard>
+      </SettingsSection>
+    )}
     <SettingsSection title={t("keyboardSettings")} info={t("keyboardSettingsHint")}>
       <SettingsCard>
         <SettingsAction label={t("keyboardSettings")} hint={t("keyboardSettingsHint")}

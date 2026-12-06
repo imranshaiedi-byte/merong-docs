@@ -1,43 +1,40 @@
 import { parentPort } from "node:worker_threads";
 import type { EngineRequest, EngineResponse, EngineResults } from "./worker-protocol";
 
+async function handle(request: EngineRequest): Promise<EngineResults[keyof EngineResults]> {
+  switch (request.kind) {
+    case "pdf":
+      return (await import("./pdf-engine")).rasterizePdf(request.root, request.path, request.page, request.pixels);
+    case "pdf-layout":
+      return (await import("./pdf-engine")).inspectPdf(request.root, request.path);
+    case "pdf-text":
+      return (await import("./pdf-engine")).pdfText(request.root, request.path, request.page);
+    case "pdf-search":
+      return (await import("./pdf-engine")).searchPdf(request.root, request.path, request.query, request.options);
+    case "office":
+      return (await import("./pdf-engine")).rasterizePdfPage(request.key, async () => request.data, request.page, request.pixels);
+    case "office-layout":
+      return (await import("./pdf-engine")).inspectPdfPages(request.key, async () => request.data);
+    case "office-text":
+      return (await import("./pdf-engine")).readPdfText(request.key, async () => request.data, request.page);
+    case "office-search":
+      return (await import("./pdf-engine")).findPageTextMatches(request.key, async () => request.data, request.query, request.options);
+    case "markdown-search":
+      return (await import("./markdown-index")).findMarkdownLines(request.root, request.path, request.query, request.options, request.offset);
+    case "document":
+      return (await import("./structured-document")).loadStructuredDocument(request.root, request.path);
+    case "worksheet":
+      return (await import("./worksheet")).loadWorksheet(request.root, request.path, request.sheet);
+    case "worksheet-search":
+      return (await import("./worksheet")).searchWorksheet(request.root, request.path, request.sheet, request.query, request.options);
+    default:
+      throw new Error("Invalid document request.");
+  }
+}
+
 parentPort?.on("message", async (request: EngineRequest) => {
   try {
-    let result: EngineResults[keyof EngineResults];
-    if (request.kind === "pdf" || request.kind === "pdf-layout") {
-      const { rasterizePdf, inspectPdf } = await import("./pdf-engine");
-      result = request.kind === "pdf-layout"
-        ? await inspectPdf(request.root, request.path)
-        : await rasterizePdf(request.root, request.path, request.page, request.pixels);
-    } else if (request.kind === "office" || request.kind === "office-layout") {
-      const { rasterizePdfPage, inspectPdfPages } = await import("./pdf-engine");
-      const bytes = async () => request.data;
-      result = request.kind === "office-layout"
-        ? await inspectPdfPages(request.key, bytes)
-        : await rasterizePdfPage(request.key, bytes, request.page, request.pixels);
-    } else if (request.kind === "pdf-text" || request.kind === "pdf-search") {
-      const { pdfText, searchPdf } = await import("./pdf-engine");
-      result = request.kind === "pdf-text" ? await pdfText(request.root, request.path, request.page)
-        : await searchPdf(request.root, request.path, request.query, request.options);
-    } else if (request.kind === "office-text" || request.kind === "office-search") {
-      const { readPdfText, findPageTextMatches } = await import("./pdf-engine");
-      const bytes = async () => request.data;
-      result = request.kind === "office-text" ? await readPdfText(request.key, bytes, request.page)
-        : await findPageTextMatches(request.key, bytes, request.query, request.options);
-    } else if (request.kind === "markdown-search") {
-      const { findMarkdownLines } = await import("./markdown-index");
-      result = await findMarkdownLines(request.root, request.path, request.query, request.options, request.offset);
-    } else if (request.kind === "document") {
-      const { loadStructuredDocument } = await import("./structured-document");
-      result = await loadStructuredDocument(request.root, request.path);
-    } else if (request.kind === "worksheet" || request.kind === "worksheet-search") {
-      const { loadWorksheet, searchWorksheet } = await import("./worksheet");
-      result = request.kind === "worksheet" ? await loadWorksheet(request.root, request.path, request.sheet)
-        : await searchWorksheet(request.root, request.path, request.sheet, request.query, request.options);
-    } else {
-      throw new Error("Invalid document request.");
-    }
-    parentPort?.postMessage({ result } satisfies EngineResponse);
+    parentPort?.postMessage({ result: await handle(request) } satisfies EngineResponse);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not render the document.";
     parentPort?.postMessage({ error: message } satisfies EngineResponse);

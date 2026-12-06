@@ -6,18 +6,16 @@ import { copyText, Loading } from "@getpaseo/plugin/client/ui";
 import {
   findDocumentText, readDocumentLayout, readDocumentText, renderOfficePage, renderPdfPage, type PageGlyph, type PageTextMatch,
 } from "../shared/contracts";
-import { Control, ReadError, Toolbar, useFileGeneration, useWebTitle, type Theme } from "./controls";
+import { Control, isTabActive, ReadError, Toolbar, useFileGeneration, useReaderShortcuts, useWebTitle, type Theme } from "./controls";
 import { StructuredPanel } from "./document-panel";
 import { ExternalFileAction } from "./external-file";
 import { messages } from "./messages";
 import { useNativeContacts } from "./native-contacts";
-import { PageFindOverlay } from "./page-find";
 import { createPageRenderQueue } from "./page-render-queue";
-import { PageSelectionOverlay, usePageSelection, type TextPage } from "./page-selection";
+import { PageFindOverlay, PageSelectionOverlay, usePageSelection, type TextPage } from "./page-selection";
 import { SlideSidebar } from "./page-tools";
 import { ReaderFindBar, useFindResults, useReaderFindShortcuts, useReaderFindVisibility } from "./reader-find";
 import { useReaderNotice } from "./reader-notice";
-import { useReaderShortcuts } from "./reader-shortcuts";
 import {
   constrain, fitPagePosition, fitPages, jumpToPage, pageAt, pageBounds, visiblePages, zoomAt, type PageFit, type ReaderLayout,
 } from "./pdf-geometry";
@@ -34,21 +32,18 @@ function quality(width: number) {
   return clamp(Math.ceil(width / 256) * 256, 256, 2560);
 }
 
-export function PdfPanel(props: PluginFilePanelProps) {
-  const render = useRpc(renderPdfPage);
-  const { workspaceId, file: { path } } = props;
-  const renderPage = useCallback<RenderPage>((page, pixels) => render({ workspaceId, path, page, pixels }),
-    [render, workspaceId, path]);
-  return <PagedReader {...props} kind="pdf" render={renderPage} />;
+function createPagedPanel(kind: ReaderKind, useRender: () => (input: { workspaceId: string; path: string; page: number; pixels: number }) => Promise<{ uri: string } | null>) {
+  return function PagedPanel(props: PluginFilePanelProps) {
+    const render = useRender();
+    const { workspaceId, file: { path } } = props;
+    const renderPage = useCallback<RenderPage>((page, pixels) => render({ workspaceId, path, page, pixels }),
+      [render, workspaceId, path]);
+    return <PagedReader {...props} kind={kind} render={renderPage} />;
+  };
 }
 
-export function OfficePanel(props: PluginFilePanelProps) {
-  const render = useRpc(renderOfficePage);
-  const { workspaceId, file: { path } } = props;
-  const renderPage = useCallback<RenderPage>((page, pixels) => render({ workspaceId, path, page, pixels }),
-    [render, workspaceId, path]);
-  return <PagedReader {...props} kind="office" render={renderPage} />;
-}
+export const PdfPanel = createPagedPanel("pdf", () => useRpc(renderPdfPage));
+export const OfficePanel = createPagedPanel("office", () => useRpc(renderOfficePage));
 
 interface StoredView {
   version: string;
@@ -72,7 +67,7 @@ function resolvePosition(stored: StoredView | undefined, version: string, geomet
 }
 
 const PageImage = memo(function PageImage({
-  number, kind, label, errorLabel, retryLabel, render, enqueue, fileKey, left, top, width, height, pixels, theme, compact,
+  number, kind, label, errorLabel, retryLabel, render, enqueue, fileKey, width, height, pixels, theme, compact,
 }: {
   number: number;
   kind: ReaderKind;
@@ -82,8 +77,6 @@ const PageImage = memo(function PageImage({
   render: RenderPage;
   enqueue: ReturnType<typeof createPageRenderQueue>;
   fileKey: readonly unknown[];
-  left: number;
-  top: number;
   width: number;
   height: number;
   pixels: number;
@@ -100,7 +93,7 @@ const PageImage = memo(function PageImage({
   });
   return (
     <View pointerEvents={result.data ? "none" : "auto"} style={{
-      position: "absolute", left, top, width, height,
+      position: "absolute", left: 0, top: 0, width, height,
       backgroundColor: result.data ? "#ffffff" : theme.colors.surface0,
     }}>
       {result.data ? (
@@ -126,7 +119,7 @@ function PagedReader(props: PluginFilePanelProps & { kind: ReaderKind; render: R
   const { scale: pixelRatio } = useWindowDimensions();
   const { compact, platform } = layout;
   const web = platform === "web";
-  const tabActive = (tab as typeof tab & { active?: boolean }).active !== false;
+  const tabActive = isTabActive(tab);
   const slides = file.extension === "pptx";
   const pageFieldLabel = t(slides ? "slideNumber" : "page");
   const pageField = useWebTitle<TextInput>(pageFieldLabel);
@@ -149,6 +142,7 @@ function PagedReader(props: PluginFilePanelProps & { kind: ReaderKind; render: R
   const version = `${file.modifiedAt}:${generation}`;
   const fileKey = useMemo(() => ["omni-reader", kind, host.id, workspaceId, file.path, version],
     [kind, host.id, workspaceId, file.path, version]);
+  const sidebarPreview = useMemo(() => ({ fileKey, enqueue, render }), [fileKey, enqueue, render]);
   const query = useQuery({
     queryKey: [...fileKey, kind === "office" ? "office-layout" : "layout"],
     queryFn: async ({ signal }) => {
@@ -375,7 +369,7 @@ function PagedReader(props: PluginFilePanelProps & { kind: ReaderKind; render: R
       return <View key={`${version}:${number}`} pointerEvents="box-none"
         style={{ position: "absolute", left, top, width, height }}>
         <PageImage {...{
-          number, kind, fileKey, render, enqueue, theme, compact, errorLabel, left: 0, top: 0, width, height,
+          number, kind, fileKey, render, enqueue, theme, compact, errorLabel, width, height,
           label: `${t(slides ? "slide" : "page")} ${number}`, retryLabel: t("retry"),
           pixels: quality(bounds.width * rasterScale * Math.min(2, pixelRatio)),
         }} />
@@ -444,7 +438,7 @@ function PagedReader(props: PluginFilePanelProps & { kind: ReaderKind; render: R
       </Toolbar>
       <View style={{ flex: 1, minHeight: 0, flexDirection: "row" }}>
         {slidesOpen && <SlideSidebar count={tabActive ? pageCount : 0} {...{ page, goTo, theme, compact }}
-          preview={{ fileKey, enqueue, render }} />}
+          preview={sidebarPreview} />}
         <View style={{ flex: 1, minHeight: 0, minWidth: 0 }}>
           <View
             ref={viewportRef}

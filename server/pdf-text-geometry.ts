@@ -27,10 +27,6 @@ export function readPageText(page: Page, positioned: boolean) {
   const buffer = positioned ? module.wasmExports.malloc(16) : 0;
   if (positioned && !buffer) throw new Error("Could not allocate the page text buffer.");
   const slot = buffer >>> 2;
-  const toDevice = (x: number, y: number) => {
-    module._FPDF_PageToDevice(pageIdx, 0, 0, resolution, resolution, 0, x, y, buffer, buffer + 4);
-    return [module.HEAP32[slot], module.HEAP32[slot + 1]];
-  };
   let text = "";
   const glyphs: PageGlyph[] = [];
   try {
@@ -40,10 +36,19 @@ export function readPageText(page: Page, positioned: boolean) {
       const start = text.length;
       text += String.fromCodePoint(code);
       if (!positioned || code === 10 || !module._FPDFText_GetLooseCharBox(textPage, index, buffer)) continue;
-      const [left, top, right, bottom] = module.HEAPF32.subarray(slot, slot + 4);
+      const f32 = module.HEAPF32;
+      const left = f32[slot];
+      const top = f32[slot + 1];
+      const right = f32[slot + 2];
+      const bottom = f32[slot + 3];
       if (!(right > left && top > bottom)) continue;
-      const [firstX, firstY] = toDevice(left, top);
-      const [lastX, lastY] = toDevice(right, bottom);
+      const i32 = module.HEAP32;
+      module._FPDF_PageToDevice(pageIdx, 0, 0, resolution, resolution, 0, left, top, buffer, buffer + 4);
+      const firstX = i32[slot];
+      const firstY = i32[slot + 1];
+      module._FPDF_PageToDevice(pageIdx, 0, 0, resolution, resolution, 0, right, bottom, buffer, buffer + 4);
+      const lastX = i32[slot];
+      const lastY = i32[slot + 1];
       if (firstX === lastX || firstY === lastY) continue;
       glyphs.push([start, text.length, Math.min(firstX, lastX) / resolution, Math.min(firstY, lastY) / resolution,
         Math.max(firstX, lastX) / resolution, Math.max(firstY, lastY) / resolution]);

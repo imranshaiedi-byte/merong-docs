@@ -1,13 +1,18 @@
 import { posix } from "node:path";
 import { DOMParser, onErrorStopParsing, type Document, type Element } from "@xmldom/xmldom";
-import { fromBufferPromise } from "yauzl";
-import { pagedOfficeFileLimit } from "../shared/file-limits";
+import { fromBufferPromise, type Entry, type ZipFile } from "yauzl";
 
-export const officeFileLimit = pagedOfficeFileLimit;
 const xmlLimit = 4 * 1024 * 1024;
 const totalXmlLimit = 12 * 1024 * 1024;
 const parser = new DOMParser({ onError: onErrorStopParsing });
 type XmlParts = Map<string, Document>;
+
+export async function readZipText(archive: ZipFile, entry: Entry): Promise<string> {
+  const stream = await archive.openReadStreamPromise(entry);
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  return Buffer.concat(chunks).toString("utf8").replace(/^\uFEFF/, "");
+}
 
 export function descendants(node: Document | Element, name: string): Element[] {
   return Array.from(node.getElementsByTagNameNS("*", name));
@@ -33,10 +38,7 @@ export async function loadOfficeSources(bytes: Buffer, select: (path: string) =>
       if (!select(entry.fileName)) continue;
       total += entry.uncompressedSize;
       if (entry.uncompressedSize > xmlLimit || total > totalXmlLimit) throw new Error("Document exceeds the preview limit.");
-      const stream = await archive.openReadStreamPromise(entry);
-      const chunks: Buffer[] = [];
-      for await (const chunk of stream) chunks.push(chunk);
-      const source = Buffer.concat(chunks).toString("utf8").replace(/^\uFEFF/, "");
+      const source = await readZipText(archive, entry);
       if (/<!DOCTYPE/i.test(source)) throw new Error("Unsupported document XML.");
       documents.set(entry.fileName, source);
     }

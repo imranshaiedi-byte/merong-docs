@@ -1,9 +1,10 @@
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { workerData } from "node:worker_threads";
+import type { MarkdownReference } from "../shared/contracts";
 import { officeDirectory } from "./office-location";
 
-export interface RustWorkbook {
+interface RustWorkbook {
   sheetFiles(): string;
   previewSheet(source: string): string;
 }
@@ -13,19 +14,11 @@ interface RustReader {
   markdownStructure(source: string): string;
   markdownHeading(source: string): string;
   encodePageJpeg(pixels: Uint8Array, width: number, height: number, maxBytes: number): Uint8Array;
-  configureMathFont(bytes: Uint8Array): void;
-  renderFormula(tex: string, display: boolean, color: string, vector: boolean): {
-    width: number;
-    height: number;
-    baseline: number;
-    vector: boolean;
-    bytes(): Uint8Array;
-  } | undefined;
 }
 
 let runtime: Promise<RustReader> | undefined;
 
-export function readerDirectory() {
+function readerDirectory() {
   return typeof workerData === "string" ? Promise.resolve(workerData) : officeDirectory();
 }
 
@@ -37,4 +30,11 @@ export function rustReader() {
     runtime = undefined;
     throw error;
   });
+}
+
+export function markdownStructure(reader: RustReader, source: string) {
+  return JSON.parse(reader.markdownStructure(source)) as {
+    tables: [first: number, end: number][];
+    references: MarkdownReference[];
+  };
 }

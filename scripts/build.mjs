@@ -15,22 +15,20 @@ await Promise.all([
 ]);
 await import("./prepare-office.mjs");
 
-await Promise.all(["document"].map(async (kind) => {
-  const result = await build({
-    entryPoints: ["server/worker-entry.ts"],
-    bundle: true,
-    platform: "node",
-    format: "cjs",
-    target: "node20",
-    define: { "import.meta.url": '""' },
-    minify: true,
-    legalComments: "inline",
-    loader: { ".wasm": "binary" },
-    write: false,
-  });
-  const output = new URL(`${kind}-worker.ts`, directory);
-  const source = `export default ${JSON.stringify(result.outputFiles[0].text)};\n`;
-  if ((await readFile(output, "utf8").catch(() => null)) !== source) {
-    await writeFile(output, source);
-  }
-}));
+const result = await build({
+  entryPoints: ["server/worker-entry.ts"],
+  bundle: true,
+  platform: "node",
+  format: "cjs",
+  target: "node20",
+  define: { "import.meta.url": '""' },
+  minify: true,
+  legalComments: "inline",
+  loader: { ".wasm": "binary" },
+  write: false,
+});
+const output = new URL("document-worker.ts", directory);
+const source = `export default ${JSON.stringify(result.outputFiles[0].text)};\n`;
+if ((await readFile(output, "utf8").catch(() => null)) !== source) {
+  await writeFile(output, source);
+}

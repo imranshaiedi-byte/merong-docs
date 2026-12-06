@@ -10,7 +10,7 @@ import { readMarkdownInfo, readMarkdownPage, readMarkdownSource } from "../share
 import { findFormulas, lineOffsets, markdownParser } from "../shared/markdown-math";
 import { inlineReferenceLinks, markdownReferences } from "../shared/markdown-references";
 import { markdownSourceLocation } from "../shared/markdown-source-location";
-import { Control, ReadError, Toolbar, useFileGeneration } from "./controls";
+import { Control, isTabActive, ReadError, Toolbar, useFileGeneration } from "./controls";
 import { ExternalFileAction } from "./external-file";
 import { bindMarkdownScroll } from "./markdown-scroll";
 import { ReaderFindBar, useMarkdownFind, useReaderFindShortcuts, useReaderFindVisibility, type MarkdownMatch } from "./reader-find";
@@ -56,12 +56,14 @@ function previewBlocks(page: Page, info?: Info): PreviewBlock[] {
   const metadataLines = info?.revision === page.revision && page.prefixLines === 0
     ? Math.max(0, info.frontMatterEnd - page.firstLine + 1) : 0;
   const source = metadataLines ? page.markdown.slice(lineOffsets(page.markdown)[metadataLines] ?? page.markdown.length) : page.markdown;
-  if (!source.trim()) return [];
-  const text = source;
-  const references = info?.revision === page.revision ? info.references : markdownReferences(text);
-  const offsets = lineOffsets(text);
-  const formulas = findFormulas(text).filter((span) => span.block);
-  const starts = markdownParser.parse(text, {}).filter((token) => token.level === 0 && token.map)
+  if (!source.trim()) {
+    cachedBlocks.set(page, { info, blocks: [] });
+    return [];
+  }
+  const references = info?.revision === page.revision ? info.references : markdownReferences(source);
+  const offsets = lineOffsets(source);
+  const formulas = findFormulas(source).filter((span) => span.block);
+  const starts = markdownParser.parse(source, {}).filter((token) => token.level === 0 && token.map)
     .map((token) => token.map![0]);
   const boundaries = [...new Set([0, ...starts, offsets.length - 1])].filter((line) =>
     !formulas.some((span) => span.start < offsets[line] && offsets[line] < span.end));
@@ -70,7 +72,7 @@ function previewBlocks(page: Page, info?: Info): PreviewBlock[] {
   const lastSource = page.nextLine - Number(/(?:\r\n|\r|\n)$/.test(page.source));
   for (const [index, line] of boundaries.slice(0, -1).entries()) {
     const next = boundaries[index + 1];
-    const block = text.slice(offsets[line], offsets[next]).trimEnd();
+    const block = source.slice(offsets[line], offsets[next]).trimEnd();
     if (!block || (block.trimStart().startsWith("[") && !markdownParser.parse(block, {}).length)) continue;
     const first = Math.max(page.firstLine + metadataLines, sourceBase + line);
     const last = Math.max(first, Math.min(lastSource, sourceBase + line + block.split(/\r\n|\r|\n/).length - 1));
@@ -120,7 +122,8 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
   const { file, workspaceId, host, theme, params, revision, layout: { compact, platform } } = props;
   const generation = useFileGeneration(file);
   const { t } = useTranslation(messages);
-  const tabActive = (props.tab as typeof props.tab & { active?: boolean }).active !== false;
+  const web = platform === "web";
+  const tabActive = isTabActive(props.tab);
   const read = useRpc(readMarkdownPage);
   const readInfo = useRpc(readMarkdownInfo);
   const readSource = useRpc(readMarkdownSource);
@@ -128,7 +131,7 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
   const [attempt, setAttempt] = useState(0);
   const [panelWidth, setPanelWidth] = useState(0);
   const screen = Dimensions.get("screen");
-  const desktopLayout = platform === "web" || (Platform.OS === "ios" && Platform.isPad)
+  const desktopLayout = web || (Platform.OS === "ios" && Platform.isPad)
     || Math.min(screen.width, screen.height) >= 600;
   const sideBySide = desktopLayout && panelWidth >= wideSplitWidth;
   const defaultMode = sideBySide ? "split" : "preview";
@@ -153,6 +156,8 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
       return preview === current.preview && source === current.source ? current : { preview, source };
     });
   }, [previewVisible, sourceVisible]);
+  const hasPreview = visited.preview || previewVisible;
+  const hasSource = visited.source || sourceVisible;
   const [targetLine, setTargetLine] = useState(1);
   const [sourceLine, setSourceLine] = useState(requestedLine ?? 1);
   const [flash, setFlash] = useState<LineRange | undefined>();
@@ -213,7 +218,7 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
   const showPreview = useCallback((line: number) => {
     nativeSplitDriver.current = undefined;
     visibleLine.current = line;
-    if (platform === "web" && previewVisible && placePreview.current) {
+    if (web && previewVisible && placePreview.current) {
       placePreview.current(line);
     } else {
       previewOffset.current = 0;
@@ -222,7 +227,7 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
     beforeFind.current = undefined;
     if (findOpen) hideFind();
     if (split) jumpToSource(line);
-  }, [findOpen, hideFind, jumpToSource, platform, previewVisible, split]);
+  }, [findOpen, hideFind, jumpToSource, previewVisible, split, web]);
   const infoQuery = useQuery({
     queryKey: [...fileKey, "info"], queryFn: () => readInfo(target), staleTime: Infinity, gcTime: 30_000, retry: false,
   });
@@ -249,13 +254,13 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
     if (previewFrame.current !== undefined) cancelAnimationFrame(previewFrame.current);
   }, []);
   useEffect(() => {
-    if (platform !== "web") return;
+    if (!web) return;
     return observeCodeFont(codeProbe.current, (size, family, digitWidth) => {
       const resolvedFamily = family || defaultFamily;
       setCodeFont((prior) => prior.size === size && prior.family === resolvedFamily && prior.digitWidth === digitWidth
         ? prior : { size, family: resolvedFamily, digitWidth });
     });
-  }, [platform, defaultFamily]);
+  }, [web, defaultFamily]);
 
   const preview = useInfiniteQuery({
     queryKey: [...fileKey, "preview", targetLine],
@@ -263,21 +268,21 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
     initialPageParam: { offset: 0, atLine: targetLine > 1 ? targetLine : undefined } as PageCursor,
     getNextPageParam: ({ nextOffset, nextLine, revision, fence, table }): PageCursor | undefined => nextOffset === null ? undefined
       : { offset: nextOffset, firstLine: nextLine, revision, fence, table },
-    enabled: visited.preview || previewVisible, staleTime: Infinity, gcTime: 30_000, retry: false,
+    enabled: hasPreview, staleTime: Infinity, gcTime: 30_000, retry: false,
   });
   const source = useInfiniteQuery({
     queryKey: [...fileKey, "source", sourceLine],
     queryFn: ({ pageParam }) => readSource({ ...target, line: pageParam }),
     initialPageParam: sourceLine,
     getNextPageParam: (page) => page.nextLine ?? undefined,
-    enabled: visited.source || sourceVisible, staleTime: Infinity, gcTime: 30_000, retry: false,
+    enabled: hasSource, staleTime: Infinity, gcTime: 30_000, retry: false,
   });
   const anchors = useMemo(() => new Map(info?.headings.filter(({ anchor }) => anchor).map(({ anchor, line }) =>
     [`#${encodeURIComponent(anchor)}`, () => showPreview(line)])), [info, showPreview]);
   const anchorsRef = useRef(anchors);
   anchorsRef.current = anchors;
   useEffect(() => {
-    if (platform !== "web" || (!visited.preview && !previewVisible)) return;
+    if (!web || !hasPreview) return;
     return bindMarkdownAnchors(previewRoot.current, (href) => {
       let key = href;
       try { key = `#${encodeURIComponent(decodeURIComponent(href.slice(1)))}`; } catch { return false; }
@@ -285,15 +290,16 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
       action?.();
       return !!action;
     });
-  }, [platform, visited.preview, previewVisible]);
+  }, [web, hasPreview]);
 
-  const blocks = useMemo(() => preview.data?.pages.flatMap((page, index) => previewBlocks(page, info)
-    .filter((block) => index > 0 || block.last >= targetLine)) ?? [], [info, preview.data, targetLine]);
+  const blocks = useMemo(() => preview.data?.pages.flatMap((page, index) => {
+    const pageBlocks = previewBlocks(page, info);
+    return index > 0 ? pageBlocks : pageBlocks.filter((block) => block.last >= targetLine);
+  }) ?? [], [info, preview.data, targetLine]);
   const sourceRows = useMemo(() => source.data?.pages.flatMap((page) => page.lines.map((line, index) =>
     ({ ...line, number: page.firstLine + index }))) ?? [], [source.data]);
   const firstSource = sourceRows[0]?.number ?? sourceLine;
   sourceWindow.current = { first: firstSource, count: sourceRows.length };
-  const web = platform === "web";
   const flashLoaded = !!flash && flash.first >= firstSource && flash.first < firstSource + sourceRows.length;
   useEffect(() => {
     if (!sourceVisible || !flashLoaded) return;
@@ -311,7 +317,7 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
     };
   }, [flash, flashLoaded, flashOpacity, sourceVisible, web]);
   const dimensions = useWindowDimensions();
-  const fontScale = platform === "web" ? 1 : dimensions.fontScale;
+  const fontScale = web ? 1 : dimensions.fontScale;
   const sourceFontSize = codeFont.size * fontScale;
   const rowHeight = sourceFontSize * 1.45;
   const codeStyle = { fontFamily: codeFont.family, fontSize: sourceFontSize, lineHeight: rowHeight, includeFontPadding: false } as const;
@@ -331,10 +337,10 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
   };
   const gutterWidth = web ? Math.max(21, Math.ceil(String(info?.lineCount ?? sourceRows.at(-1)?.number ?? 1).length * codeFont.digitWidth + 9))
     : Math.max(56, String(info?.lineCount ?? sourceRows.at(-1)?.number ?? 1).length * sourceFontSize * 0.62 + 15);
-  const sourceWidth = useMemo(() => Math.min(26_000, sourceRows.reduce((width, { text }) => {
+  const sourceWidth = useMemo(() => wrapSource ? 0 : Math.min(26_000, sourceRows.reduce((width, { text }) => {
     const length = text.length + (text.match(/[\u2e80-\uffef\t]/g)?.length ?? 0) * 2;
     return Math.max(width, gutterWidth + 19 + length * sourceFontSize * 0.67);
-  }, 0)), [gutterWidth, sourceFontSize, sourceRows]);
+  }, 0)), [gutterWidth, sourceFontSize, sourceRows, wrapSource]);
   const hitsByLine = useMemo(() => {
     const groups = new Map<number, MarkdownMatch[]>();
     for (const hit of find.hits) {
@@ -536,7 +542,6 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
     },
     previewInteraction: () => { pendingPreview.current = undefined; },
   };
-  const hasPreview = visited.preview || previewVisible;
   useEffect(() => {
     if (!web) return;
     webScroll.current = bindMarkdownScroll(panelRoot.current, {
@@ -577,7 +582,7 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
     if (!web) followNativeSource.current?.(line);
   });
   const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 0 });
-  const readingWidth = platform === "web" ? webReadingWidth : nativeReadingWidth;
+  const readingWidth = web ? webReadingWidth : nativeReadingWidth;
   const pane = (visible: boolean): ViewStyle => split
     ? { flex: 1, minHeight: 0, minWidth: 0 }
     : { position: "absolute", top: 0, bottom: 0, left: 0, right: 0, opacity: visible ? 1 : 0, zIndex: visible ? 1 : 0,
@@ -665,7 +670,7 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
               )} />}
           </View>
         )}
-        {(visited.source || sourceVisible) && (
+        {hasSource && (
           <View ref={sourceRoot} testID="omni-markdown-source-pane" {...(web ? { dataSet: { pmono: "" } } : {})}
             style={[pane(sourceVisible), split && { borderColor: theme.colors.border,
               borderLeftWidth: sideBySide ? 1 : 0, borderTopWidth: sideBySide ? 0 : 1 }]}
@@ -715,7 +720,7 @@ export function MarkdownPanel(props: PluginFilePanelProps) {
                         style={[codeStyle, { flex: 1, paddingLeft: web ? 6 : 0, color: theme.colors.foreground },
                           web && (wrapSource ? wrappedSource : preformatted)]}>
                         {matches ? <MatchText text={item.text} matches={matches} active={find.active} theme={theme} />
-                          : <Syntax source={item.text} language="markdown" theme={theme} hostPalette={web} />}{item.truncated ? "…" : ""}
+                          : <Syntax source={item.text} theme={theme} hostPalette={web} />}{item.truncated ? "…" : ""}
                       </Text>
                       {flashing && <Animated.View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0,
                         zIndex: 2, backgroundColor: theme.colors.accent, opacity: flashOpacity }} />}

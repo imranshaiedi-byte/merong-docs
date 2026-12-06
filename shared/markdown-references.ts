@@ -2,7 +2,7 @@ import { parse, postprocess, preprocess } from "micromark";
 import { decodeString } from "micromark-util-decode-string";
 import type { MarkdownReference as Reference } from "./contracts";
 
-function identifier(value: string) {
+export function normalizeMarkdownLabel(value: string) {
   return value.replace(/[\t\n\r ]+/g, " ").trim().toLowerCase().toUpperCase();
 }
 
@@ -10,11 +10,10 @@ export function markdownEvents(text: string) {
   return postprocess(parse().document().write(preprocess()(text, undefined, true)));
 }
 
-export function markdownReferences(text: string): Reference[] {
-  if (!text.includes("]:")) return [];
+function referencesFromEvents(text: string, events: ReturnType<typeof markdownEvents>): Reference[] {
   const references: Reference[] = [];
   let entry: Reference | undefined;
-  for (const [action, token] of markdownEvents(text)) {
+  for (const [action, token] of events) {
     if (action === "enter" && token.type === "definition") entry = { label: "", destination: "" };
     if (!entry) continue;
     const value = () => text.slice(token.start.offset, token.end.offset);
@@ -29,6 +28,10 @@ export function markdownReferences(text: string): Reference[] {
   return references;
 }
 
+export function markdownReferences(text: string): Reference[] {
+  return text.includes("]:") ? referencesFromEvents(text, markdownEvents(text)) : [];
+}
+
 function resource({ destination, title }: Reference) {
   const href = destination.replace(/[<>\\\r\n]/g, (char) => encodeURIComponent(char)).replaceAll("&", "&amp;");
   const caption = !title ? "" : ` "${title.replace(/\r\n?|\n/g, " ").replace(/[\\"]/g, "\\$&").replaceAll("&", "&amp;")}"`;
@@ -37,9 +40,10 @@ function resource({ destination, title }: Reference) {
 
 export function inlineReferenceLinks(text: string, definitions?: readonly Reference[]) {
   if (!text.includes("[") || (!definitions?.length && !text.includes("]:"))) return text;
+  const parsedEvents = definitions ? undefined : markdownEvents(text);
   const references = new Map<string, Reference>();
-  for (const entry of definitions ?? markdownReferences(text)) {
-    const key = identifier(entry.label);
+  for (const entry of definitions ?? referencesFromEvents(text, parsedEvents!)) {
+    const key = normalizeMarkdownLabel(entry.label);
     if (!references.has(key)) references.set(key, entry);
   }
   if (!references.size) return text;
@@ -47,15 +51,16 @@ export function inlineReferenceLinks(text: string, definitions?: readonly Refere
     ? [...references.values()].map((entry) => `[${entry.label.replace(/[\r\n]+/g, " ")}]: ${resource(entry)}`).join("\n") + "\n\n"
     : "";
   const input = prefix + text;
+  const events = prefix ? markdownEvents(input) : parsedEvents ?? markdownEvents(input);
   const stack: { label?: string; labelEnd?: number; reference?: string; inline?: boolean }[] = [];
   const edits: { start: number; end: number; value: string }[] = [];
-  for (const [action, token] of markdownEvents(input)) {
+  for (const [action, token] of events) {
     if (token.type === "link" || token.type === "image") {
       if (action === "enter") stack.push({});
       else {
         const current = stack.pop();
         if (!current?.label || current.labelEnd === undefined || current.inline || current.labelEnd < prefix.length) continue;
-        const entry = references.get(identifier(current.reference ?? current.label));
+        const entry = references.get(normalizeMarkdownLabel(current.reference ?? current.label));
         if (entry) edits.push({ start: current.labelEnd - prefix.length, end: token.end.offset - prefix.length, value: `(${resource(entry)})` });
       }
     } else {

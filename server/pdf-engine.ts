@@ -139,7 +139,6 @@ export async function rasterizePdfPage(key: string, bytes: () => Promise<Uint8Ar
     return cached;
   }
   const image = await renderPage(key, bytes, pageNumber, pixels);
-  cachedCharacters -= renderedPages.get(cacheKey)?.uri.length ?? 0;
   renderedPages.set(cacheKey, image);
   cachedCharacters += image.uri.length;
   for (const [oldestKey, oldest] of renderedPages) {

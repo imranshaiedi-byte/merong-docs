@@ -10,7 +10,7 @@ import { messages } from "./messages";
 import { SlideSidebar } from "./page-tools";
 import { ReaderFindPopup, useReaderFindVisibility } from "./reader-find";
 
-export function DataTable({ rows, theme }: {
+function DataTable({ rows, theme }: {
   rows: string[][]; theme: Theme;
 }) {
   const widths = useMemo(() => {

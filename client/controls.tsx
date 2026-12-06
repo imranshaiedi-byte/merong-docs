@@ -1,16 +1,38 @@
-import { useTranslation, type PluginHostProps } from "@getpaseo/plugin/client";
+import { useSettings, useTranslation, type PluginFilePanelProps, type PluginHostProps } from "@getpaseo/plugin/client";
 import { Icon, WorkspaceRowBadge } from "@getpaseo/plugin/client/ui";
 import { Platform, Pressable, Text, TextInput, View, type TextInputProps, type ViewStyle } from "react-native";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { PluginFilePanelProps } from "@getpaseo/plugin/client";
+import { memo, useEffect, useRef, useState, type ReactNode } from "react";
+import { readerSettings } from "../shared/reader-settings";
+import type { ReaderShortcuts } from "../shared/reader-shortcuts";
 import { messages } from "./messages";
 import { setWebTitle } from "./web";
 
 export type Theme = PluginHostProps["theme"];
 
-const readerIcon = {
-  svg: '<svg viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="4" fill="#141052"/><path fill="#f8f4e8" d="M3.5 7C3.5 5.5 9.5 5.8 11.8 8v10c-2.6-1.8-5.1-2-7.7-1.3-.4.1-.6 0-.6-.4zm17 0v9.3c0 .4-.2.5-.6.4-2.6-.7-5.1-.5-7.7 1.3V8c2.3-2.2 8.3-2.5 8.3-1z"/><path fill="#64a386" d="M12.2 8c.4-.4.9-.7 1.4-.9v6.4l-.7-.8-.7.8z"/></svg>',
-};
+const defaultShortcuts: ReaderShortcuts = {};
+const decimalFormatters = new Map<string, Intl.NumberFormat>();
+const integerFormatters = new Map<string, Intl.NumberFormat>();
+
+function formatNumber(locale: string, value: number, decimals: boolean) {
+  const cache = decimals ? decimalFormatters : integerFormatters;
+  let formatter = cache.get(locale);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, decimals ? { maximumFractionDigits: 2 } : undefined);
+    cache.set(locale, formatter);
+  }
+  return formatter.format(value);
+}
+
+export function isTabActive(tab: PluginFilePanelProps["tab"]) {
+  return (tab as typeof tab & { active?: boolean }).active !== false;
+}
+
+export function useReaderShortcuts() {
+  const settings = useSettings(readerSettings);
+  const current = useRef(defaultShortcuts);
+  current.current = settings.status === "ready" ? settings.values.shortcuts : defaultShortcuts;
+  return current;
+}
 
 export function useWebTitle<T = View>(value?: string) {
   const ref = useRef<T>(null);
@@ -63,18 +85,18 @@ export function Control({ title, icon, label, theme, compact, disabled = false, 
   );
 }
 
-export function ReaderFileBadge({ size, lines }: { size?: number; lines?: number }) {
+const ReaderFileBadge = memo(function ReaderFileBadge({ size, lines }: { size?: number; lines?: number }) {
   const { t, locale } = useTranslation(messages);
   const labels: string[] = [];
   if (size !== undefined) {
     const [unit, divisor]: [string, number] = size < 1024 ? ["B", 1] : size < 1024 ** 2 ? ["KiB", 1024]
       : size < 1024 ** 3 ? ["MiB", 1024 ** 2] : ["GiB", 1024 ** 3];
-    labels.push(`${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(size / divisor)} ${unit}`);
+    labels.push(`${formatNumber(locale, size / divisor, true)} ${unit}`);
   }
-  if (lines !== undefined) labels.push(t("fileLines", { lines: new Intl.NumberFormat(locale).format(lines) }));
+  if (lines !== undefined) labels.push(t("fileLines", { lines: formatNumber(locale, lines, false) }));
   if (!labels.length) return null;
   return <WorkspaceRowBadge label={labels.join(" · ")} />;
-}
+});
 
 export function Toolbar({ theme, children, filePanel, lines, nativePrimary }: {
   theme: Theme; children: ReactNode; filePanel?: PluginFilePanelProps; lines?: number; nativePrimary?: ReactNode;

@@ -3,26 +3,12 @@ import type { Fence, TableContinuation } from "../shared/contracts";
 import { markdownExtensions, maxFormulaLength, maxMarkdownTableLine } from "../shared/markdown-constants";
 import { findFormulas, lineOffsets, possibleMath } from "../shared/markdown-math";
 import { rebaseMarkdownLinks } from "./markdown-links";
-import { markdownPreviewPosition } from "./markdown-index";
-import { markdownStructure } from "./markdown-structure";
-import { rustReader } from "./rust-reader";
+import { markdownPreviewPosition, nextFence } from "./markdown-index";
+import { markdownStructure, rustReader } from "./rust-reader";
 import { withWorkspaceFile } from "./workspace-file";
 
 export const markdownPageBytes = 24 * 1024;
 const mathLookaheadBytes = (maxFormulaLength + 16) * 4;
-
-function afterLine(line: string, fence: Fence | undefined): Fence | undefined {
-  const match = /^ {0,3}(`{3,256}|~{3,256})(.*)$/.exec(line);
-  if (!match) return fence;
-  const [, marker, tail] = match;
-  if (fence) {
-    return marker[0] === fence.marker[0] && marker.length >= fence.marker.length && !tail.trim()
-      ? undefined
-      : fence;
-  }
-  if (tail.length > 750 || (marker[0] === "`" && tail.includes("`"))) return;
-  return { marker, opening: marker + tail };
-}
 
 interface Boundary {
   end: number;
@@ -39,7 +25,7 @@ function chooseBoundary(text: string, initialFence: Fence | undefined): Boundary
   for (const match of text.matchAll(/[^\r\n]*(?:\r\n|\r(?!$)|\n)/g)) {
     const line = match[0].replace(/[\r\n]+$/, "");
     const end = match.index + match[0].length;
-    if (!display) fence = afterLine(line, fence);
+    if (!display) fence = nextFence(line, fence);
     if (!fence) {
       const delimiter = line.trim();
       if (delimiter === "$$") display = display === "$$" ? undefined : display ?? "$$";
@@ -127,7 +113,7 @@ export async function loadMarkdownPage(
     return {
       source, markdown: rebaseMarkdownLinks(prefix + source + suffix, root, path),
       nextOffset, offset, revision: stamp, fence: boundary.fence, table: boundary.table,
-      firstLine, nextLine: firstLine + (source.match(/\r\n|\r|\n/g)?.length ?? 0),
+      firstLine, nextLine: firstLine + lineOffsets(source).length - 2,
       prefixLines: fence ? 1 : table ? 2 : 0,
     };
   });

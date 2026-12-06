@@ -4,10 +4,10 @@ import { parseDocument, stringify } from "yaml";
 import type { Fence, MarkdownSearchOptions, TableContinuation, readMarkdownInfo, readMarkdownSource,
   searchMarkdownFile } from "../shared/contracts";
 import { markdownExtensions, markdownSearchPageSize, maxMarkdownTableLine } from "../shared/markdown-constants";
+import { normalizeMarkdownLabel } from "../shared/markdown-references";
 import { withWorkspaceFile } from "./workspace-file";
 import { rebaseMarkdownDestination } from "./markdown-links";
-import { markdownStructure } from "./markdown-structure";
-import { rustReader } from "./rust-reader";
+import { markdownStructure, rustReader } from "./rust-reader";
 import { searchExpression } from "./text-search";
 
 const readBytes = 64 * 1024;
@@ -28,37 +28,43 @@ async function* lines(file: FileHandle, size: number, start: number) {
   let offset = start;
   let waitingForLineFeed = false;
   const finish = (nextOffset: number, ending: Ending) => {
-    const decoded = Buffer.concat(parts).toString("utf8");
+    const decoded = parts.length === 0 ? ""
+      : parts.length === 1 ? parts[0].toString("utf8")
+        : Buffer.concat(parts).toString("utf8");
     const value = { offset, text: offset === 0 ? decoded.replace(/^\uFEFF/, "") : decoded, ending };
     parts = [];
     offset = nextOffset;
     return value;
   };
+  const buffer = size > start ? Buffer.allocUnsafe(Math.min(readBytes, size - start)) : undefined;
   for (let position = start; position < size;) {
-    const buffer = Buffer.allocUnsafe(Math.min(readBytes, size - position));
-    const { bytesRead } = await file.read(buffer, 0, buffer.length, position);
+    const toRead = Math.min(buffer!.length, size - position);
+    const { bytesRead } = await file.read(buffer!, 0, toRead, position);
     if (!bytesRead) throw new Error("File ended while reading.");
     let fragmentStart = 0;
     if (waitingForLineFeed) {
-      fragmentStart = Number(buffer[0] === 10);
+      fragmentStart = Number(buffer![0] === 10);
       yield finish(position + fragmentStart, fragmentStart ? "\r\n" : "\r");
       waitingForLineFeed = false;
     }
     for (let cursor = fragmentStart; cursor < bytesRead; cursor++) {
-      const byte = buffer[cursor];
+      const byte = buffer![cursor];
       if (byte !== 10 && byte !== 13) continue;
-      if (cursor > fragmentStart) parts.push(buffer.subarray(fragmentStart, cursor));
+      if (cursor > fragmentStart) parts.push(buffer!.subarray(fragmentStart, cursor));
       if (byte === 13 && cursor + 1 === bytesRead) {
+        if (parts.length && parts[parts.length - 1].buffer === buffer!.buffer) {
+          parts[parts.length - 1] = Buffer.from(parts[parts.length - 1]);
+        }
         waitingForLineFeed = true;
         fragmentStart = bytesRead;
         break;
       }
-      const ending = byte === 10 ? "\n" : buffer[cursor + 1] === 10 ? "\r\n" : "\r";
+      const ending = byte === 10 ? "\n" : buffer![cursor + 1] === 10 ? "\r\n" : "\r";
       cursor += ending.length - 1;
       fragmentStart = cursor + 1;
       yield finish(position + fragmentStart, ending);
     }
-    if (fragmentStart < bytesRead) parts.push(buffer.subarray(fragmentStart, bytesRead));
+    if (fragmentStart < bytesRead) parts.push(Buffer.from(buffer!.subarray(fragmentStart, bytesRead)));
     position += bytesRead;
   }
   if (waitingForLineFeed) yield finish(size, "\r");
@@ -83,16 +89,22 @@ function yamlRows(source: string): Info["frontMatter"] {
   }
 }
 
+export function nextFence(text: string, fence: Fence | undefined): Fence | undefined {
+  const match = /^ {0,3}(`{3,256}|~{3,256})(.*)$/.exec(text);
+  if (!match) return fence;
+  const [, marker, tail] = match;
+  if (fence) {
+    return marker[0] === fence.marker[0] && marker.length >= fence.marker.length && !tail.trim()
+      ? undefined : fence;
+  }
+  if (tail.length > 750 || (marker[0] === "`" && tail.includes("`"))) return;
+  return { marker, opening: marker + tail };
+}
+
 function blockContext(text: string, previous: string, { fence, table }: BlockContext,
   reader: Awaited<ReturnType<typeof rustReader>>): BlockContext {
-  const marker = /^ {0,3}(`{3,256}|~{3,256})(.*)$/.exec(text);
-  if (fence) {
-    return marker && marker[1][0] === fence.marker[0] && marker[1].length >= fence.marker.length && !marker[2].trim()
-      ? {} : { fence };
-  }
-  if (marker && (marker[1][0] === "~" || !marker[2].includes("`")) && marker[2].length <= 750) {
-    return { fence: { marker: marker[1], opening: marker[1] + marker[2] } };
-  }
+  const updatedFence = nextFence(text, fence);
+  if (fence || updatedFence) return updatedFence ? { fence: updatedFence } : {};
   if (table && text.includes("|") && !/^ {0,3}(?:#{1,6} |>|[-*+] )/.test(text)) return { table };
   if (!previous || !text.includes("|") || !/^ {0,3}[|: -]+\|[|: -]*$/.test(text) ||
     text.length > maxMarkdownTableLine || previous.length > maxMarkdownTableLine) return {};
@@ -118,7 +130,7 @@ async function scanIndex(file: FileHandle, size: number, revision: string): Prom
   const references = new Set<string>();
   const addReferences = () => {
     for (const entry of markdownStructure(reader, referenceBlock).references) {
-      const identifier = entry.label.replace(/[\t\n\r ]+/g, " ").trim().toLowerCase().toUpperCase();
+      const identifier = normalizeMarkdownLabel(entry.label);
       const bytes = Buffer.byteLength(entry.label + entry.destination + (entry.title ?? ""));
       if (references.has(identifier) || referenceBytes + bytes > 256 * 1024) continue;
       references.add(identifier);

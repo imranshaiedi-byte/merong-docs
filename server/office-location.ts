@@ -9,7 +9,9 @@ async function matchesInstallation(directory: string) {
     === installationSource;
 }
 
-export async function officeDirectory() {
+let resolvedDirectory: Promise<string> | undefined;
+
+async function findOfficeDirectory() {
   const directory = preparedDirectory;
   if (await matchesInstallation(directory)) return directory;
 
@@ -29,4 +31,11 @@ export async function officeDirectory() {
     }
   }
   throw new Error("The bundled Office renderer is missing from this installation.");
+}
+
+export function officeDirectory() {
+  return resolvedDirectory ??= findOfficeDirectory().catch((error) => {
+    resolvedDirectory = undefined;
+    throw error;
+  });
 }

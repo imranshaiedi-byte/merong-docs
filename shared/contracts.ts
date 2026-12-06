@@ -1,13 +1,11 @@
 import { defineRpc } from "@getpaseo/plugin";
 import { z } from "zod";
-import { maxFormulaLength, maxMarkdownTableLine } from "./markdown-constants";
+import { maxMarkdownTableLine } from "./markdown-constants";
 
-export { markdownExtensions, markdownSearchPageSize, maxFormulaLength, maxMarkdownTableLine } from "./markdown-constants";
+export { markdownExtensions, markdownSearchPageSize } from "./markdown-constants";
 
 export const pagedOfficeExtensions = ["docx", "pptx"];
 export const officeExtensions = [...pagedOfficeExtensions, "xlsx"];
-export const formulasPerRequest = 12;
-export const formulaImageUri = /^data:image\/(?:png|svg\+xml);base64,/;
 
 const fileTarget = z.object({
   workspaceId: z.string().min(1).max(512),
@@ -146,21 +144,6 @@ export const findWorksheetText = defineRpc({
   input: readWorksheet.input.extend({ query: z.string().min(1).max(256), options: markdownSearchOptions }),
   output: z.object({ matches: z.array(worksheetMatch), limited: z.boolean(), invalidPattern: z.boolean() }),
 });
-
-export const formulaSchema = z.object({
-  tex: z.string().min(1).max(maxFormulaLength),
-  display: z.boolean(),
-});
-export type Formula = z.infer<typeof formulaSchema>;
-const formulaPlatform = z.enum(["web", "ios", "android"]);
-export type FormulaPlatform = z.infer<typeof formulaPlatform>;
-const formulaImage = z.object({
-  uris: z.array(z.string().regex(formulaImageUri)).length(1),
-  width: z.number().positive(),
-  height: z.number().positive(),
-  baseline: z.number().optional(),
-});
-export type FormulaImage = z.infer<typeof formulaImage>;
 
 const pageTarget = fileTarget.extend({
   page: z.number().int().min(1).max(1_000_000),

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
-import type { PageGlyph } from "../shared/contracts";
+import type { PageGlyph, PageTextMatch } from "../shared/contracts";
 import type { Contact, Point, Size } from "./viewport-geometry";
 
 export interface TextPage extends Size {
@@ -166,9 +166,10 @@ export function usePageSelection(findPage: (point: Point, number?: number) => Te
   } };
 }
 
-export function glyphBands<Mark>(glyphs: PageGlyph[], classify: (glyph: PageGlyph) => Mark | undefined) {
+function glyphBands<Mark>(glyphs: PageGlyph[], classify: (glyph: PageGlyph) => Mark | undefined, start = 0, end = glyphs.length - 1) {
   const bands: { left: number; top: number; right: number; bottom: number; mark: Mark }[] = [];
-  for (const glyph of glyphs) {
+  for (let index = start; index <= end; index++) {
+    const glyph = glyphs[index];
     const mark = classify(glyph);
     if (mark === undefined) continue;
     const [, , left, top, right, bottom] = glyph;
@@ -183,10 +184,31 @@ export function glyphBands<Mark>(glyphs: PageGlyph[], classify: (glyph: PageGlyp
   return bands;
 }
 
-export function PageSelectionOverlay({ width, height, glyphs, range, handles, accent, scale }: Size & {
+export const PageFindOverlay = memo(function PageFindOverlay({ width, height, glyphs, matches, active }: Size & {
+  glyphs: PageGlyph[]; matches: PageTextMatch[]; active?: PageTextMatch;
+}) {
+  let index = 0;
+  const bands = glyphBands(glyphs, ([start, end]) => {
+    while (matches[index] && matches[index][2] <= start) index++;
+    const match = matches[index];
+    return match && match[1] < end ? match === active ? "active" : "match" : undefined;
+  });
+  return (
+    <View pointerEvents="none" importantForAccessibility="no" testID="omni-page-find-highlights"
+      style={{ position: "absolute", left: 0, top: 0, width, height }}>
+      {bands.map(({ left, top, right, bottom, mark }, index) => (
+        <View key={index} testID={mark === "active" ? "omni-page-find-active" : undefined}
+          style={{ position: "absolute", left: left * width, top: top * height, width: (right - left) * width,
+            height: (bottom - top) * height, backgroundColor: mark === "active" ? "#f59e0b" : "#facc15", opacity: 0.5 }} />
+      ))}
+    </View>
+  );
+});
+
+export const PageSelectionOverlay = memo(function PageSelectionOverlay({ width, height, glyphs, range, handles, accent, scale }: Size & {
   glyphs: PageGlyph[]; range: Selection; handles: boolean; accent: string; scale: number;
 }) {
-  const bands = glyphBands(glyphs.slice(range.start, range.end + 1), () => true);
+  const bands = glyphBands(glyphs, () => true, range.start, range.end);
   const radius = 5 / scale;
   return (
     <View pointerEvents="none" importantForAccessibility="no" testID="omni-page-selection"
@@ -202,4 +224,4 @@ export function PageSelectionOverlay({ width, height, glyphs, range, handles, ac
       })}
     </View>
   );
-}
+});

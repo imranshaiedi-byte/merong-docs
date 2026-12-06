@@ -1,7 +1,7 @@
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
-import { parse, postprocess, preprocess } from "micromark";
 import { decodeString } from "micromark-util-decode-string";
 import { markdownExtensions } from "../shared/markdown-constants";
+import { markdownEvents } from "../shared/markdown-references";
 
 const localLineSuffix = /(?::\d+(?::\d+)?(?:-\d+(?::\d+)?)?|\(\d+(?:,\d+)?(?:-\d+(?:,\d+)?)?\))$/;
 const bareMarkdownFile = new RegExp(`^[^:/?#]+\\.(?:${markdownExtensions.join("|")})$`, "i");
@@ -33,15 +33,16 @@ export function rebaseMarkdownDestination(destination: string, root: string, fil
 }
 
 export function rebaseMarkdownLinks(markdown: string, root: string, filePath: string): string {
-  const directory = dirname(resolve(root, filePath));
-  if (directory === resolve(root) || (!markdown.includes("](") && !markdown.includes("]:"))) return markdown;
-  const events = postprocess(parse().document().write(preprocess()(markdown, undefined, true)));
+  const resolvedRoot = resolve(root);
+  const directory = dirname(resolve(resolvedRoot, filePath));
+  if (directory === resolvedRoot || (!markdown.includes("](") && !markdown.includes("]:"))) return markdown;
+  const events = markdownEvents(markdown);
   const parts: string[] = [];
   let offset = 0;
   for (const [action, token] of events) {
     if (action !== "enter" || (token.type !== "resourceDestinationString" && token.type !== "definitionDestinationString")) continue;
     const { start, end } = token;
-    const destination = workspaceDestination(decodeString(markdown.slice(start.offset, end.offset)), root, directory);
+    const destination = workspaceDestination(decodeString(markdown.slice(start.offset, end.offset)), resolvedRoot, directory);
     if (destination === undefined) continue;
     parts.push(markdown.slice(offset, start.offset), destination);
     offset = end.offset;

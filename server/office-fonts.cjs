@@ -138,11 +138,6 @@ const CJK_BASELINE_FAMILIES = [
   "wqyzenhei",
 ];
 
-const CORE_BASELINE_FAMILIES = [
-  ...LATIN_BASELINE_FAMILIES,
-  ...CJK_BASELINE_FAMILIES,
-];
-
 function normalizeFontKey(name) {
   return String(name || "")
     .trim()
@@ -198,10 +193,6 @@ function isStyleOrThemeOfficeXml(fileName, extension) {
     return lower === "xl/styles.xml" || lower.startsWith("xl/theme/");
   }
   return false;
-}
-
-function isRelevantOfficeXml(fileName, extension) {
-  return isBodyOfficeXml(fileName, extension) || isStyleOrThemeOfficeXml(fileName, extension);
 }
 
 const CJK_CHAR_RE = /[\u3001-\u303F\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u{20000}-\u{2EBFF}]/u;
@@ -621,8 +612,7 @@ async function readFontNameTableMetadata(filePath) {
 
 async function inspectFontEntry(filePath) {
   const parsed = await readFontNameTableMetadata(filePath);
-  const inferred = inferFontEntryFromPath(filePath);
-  if (!parsed) return inferred;
+  if (!parsed) return inferFontEntryFromPath(filePath);
   const stem = basename(filePath, extname(filePath)).toLowerCase();
   const alias = FILENAME_FAMILY_ALIASES[stem];
   const families = alias && !parsed.families.includes(alias)
@@ -716,11 +706,13 @@ async function discoverSystemFonts({ platform = process.platform, env = process.
   return walkFontDirectories(systemFontDirectories(platform, env));
 }
 
+const CORE_STYLE_SET = new Set(["regular", "bold", "italic", "bolditalic"]);
+
 function coreStyles(styles) {
   const normalized = (styles?.length ? styles : ["regular"]).map((style) => style
     .toLowerCase().replace(/[\s_-]+/g, "").replace("oblique", "italic")
     .replace(/^(?:roman|book|normal)$/, "regular").replace(/^italicbold$/, "bolditalic"));
-  return normalized.filter((style) => ["regular", "bold", "italic", "bolditalic"].includes(style));
+  return normalized.filter((style) => CORE_STYLE_SET.has(style));
 }
 
 const CJK_FAMILY_SET = new Set([
@@ -821,19 +813,9 @@ async function loadFontsForDocument(content, extension, options = {}) {
 }
 
 module.exports = {
-  CJK_BASELINE_FAMILIES,
-  CORE_BASELINE_FAMILIES,
-  DEFAULT_MAX_FILE_BYTES,
-  DEFAULT_MAX_FILES,
-  DEFAULT_MAX_TOTAL_BYTES,
-  FONT_SUBSTITUTIONS,
-  LATIN_BASELINE_FAMILIES,
-  discoverSystemFonts,
   extractDocumentFontInfo,
   extractDocumentFonts,
-  inferFontEntryFromPath,
   loadFontsForDocument,
-  normalizeFontKey,
   readFontNameTableMetadata,
   readSelectedFonts,
   selectSystemFonts,

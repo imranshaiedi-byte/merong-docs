@@ -6,6 +6,7 @@ import { pagedOfficeExtensions, type MarkdownSearchOptions } from "../shared/con
 import { pagedOfficeFileLimit } from "../shared/file-limits";
 import type { createEngine } from "./engine";
 import { officeDirectory } from "./office-location";
+import { readZipText } from "./office-xml";
 import { withWorkspaceFile } from "./workspace-file";
 import type { EngineResults } from "./worker-protocol";
 
@@ -13,6 +14,7 @@ const maxPreviewBytes = 64 * 1024 * 1024;
 const documentPart = { docx: "word/document.xml", pptx: "ppt/presentation.xml" };
 const relationshipNamespace = "http://schemas.openxmlformats.org/package/2006/relationships";
 const externalOrActivePart = /(?:^|\/)(?:activeX|externalLinks|oleObject[^/]*|vbaProject\.bin)(?:\/|$)/i;
+const blockedRelationshipKinds = new Set(["oleobject", "control", "activexcontrol", "externallink", "dde", "vbaproject"]);
 
 async function supportsFormattedPreview(content: Buffer, extension: string) {
   if (!Object.hasOwn(documentPart, extension)) return false;
@@ -34,10 +36,7 @@ async function supportsFormattedPreview(content: Buffer, extension: string) {
       if (!normalizedName.endsWith(".rels")) continue;
       relationshipBytes += uncompressedSize;
       if (relationshipBytes > 2 * 1024 * 1024) return false;
-      const stream = await archive.openReadStreamPromise(entry);
-      const chunks: Buffer[] = [];
-      for await (const chunk of stream) chunks.push(chunk);
-      const source = Buffer.concat(chunks).toString("utf8").replace(/^\uFEFF/, "");
+      const source = await readZipText(archive, entry);
       if (source.includes("\0") || /<!DOCTYPE/i.test(source)) return false;
       const root = parser.parseFromString(source, "application/xml").documentElement;
       if (root?.namespaceURI !== relationshipNamespace || root.localName !== "Relationships") return false;
@@ -45,7 +44,7 @@ async function supportsFormattedPreview(content: Buffer, extension: string) {
         const kind = relation.getAttribute("Type")?.split("/").pop()?.toLowerCase();
         const external = relation.getAttribute("TargetMode")?.toLowerCase() === "external";
         if (external && kind !== "hyperlink") return false;
-        if (["oleobject", "control", "activexcontrol", "externallink", "dde", "vbaproject"].includes(kind ?? "")) return false;
+        if (kind && blockedRelationshipKinds.has(kind)) return false;
         if (kind === "package" && !(
           extension === "pptx" &&
           /^ppt\/charts\/_rels\/[^/]+\.xml\.rels$/i.test(fileName) &&

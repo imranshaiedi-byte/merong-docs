@@ -10,7 +10,6 @@ import { findFormulas, markdownParser } from "../shared/markdown-math";
 import { readerSettings } from "../shared/reader-settings";
 import { allowedShortcut, conflictingShortcut, matchesModifier, matchesShortcut, normalizeShortcut } from "../shared/reader-shortcuts";
 import { shareAndroidFile } from "../client/android-file-share";
-import { syntaxTokenKind, syntaxTokens, type SyntaxNode } from "../client/syntax-tokens";
 import { createPageRenderQueue } from "../client/page-render-queue";
 import { constrain, fitPagePosition, fitPages, jumpToPage, pageAt, pageBounds, visiblePages, zoomAt } from "../client/pdf-geometry";
 import { constrainGrid, panAndPinch, zoomAround, zoomGridScroll, type Contact, type Position } from "../client/viewport-geometry";

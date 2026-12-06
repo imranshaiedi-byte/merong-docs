@@ -1,16 +1,9 @@
 import type { ViewStyle } from "react-native";
 import { editableFindShortcut, matchesModifier, matchesShortcut, shortcutModifier,
-  type KeyboardShortcut, type ReaderShortcuts } from "../shared/reader-shortcuts";
-import type { Theme } from "./controls";
+  type ReaderShortcuts } from "../shared/reader-shortcuts";
 import type { Contact, Point } from "./viewport-geometry";
 
 export const webReadingWidth = { maxWidth: "var(--content-max-width, 820px)" } as unknown as ViewStyle;
-
-export const webTableStyles = {
-  table: { display: "table", width: "max-content", borderSpacing: 0 },
-  row: { display: "table-row" },
-  cell: { display: "table-cell", verticalAlign: "middle", overflowWrap: "anywhere" },
-} as unknown as Record<"table" | "row" | "cell", ViewStyle>;
 
 type DesktopBridge = { invoke(command: "desktop_daemon_status"): Promise<unknown> };
 
@@ -32,6 +25,14 @@ export function setWebTitle(node: unknown, title: string) {
   if (!(node instanceof HTMLElement)) return;
   node.title = title;
   return () => node.removeAttribute("title");
+}
+
+export function applyWebTitle(node: unknown, title: string) {
+  if (node instanceof HTMLElement && node.title !== title) node.title = title;
+}
+
+export function setWebCursor(node: unknown, cursor: string) {
+  if (node instanceof HTMLElement) node.style.cursor = cursor;
 }
 
 export function bindMarkdownAnchors(node: unknown, onAnchor: (href: string) => boolean) {
@@ -119,12 +120,15 @@ function viewportPoint(node: HTMLElement, event: { clientX: number; clientY: num
   return { x: event.clientX - left, y: event.clientY - top };
 }
 
+function wheelUnits(mode: number, pageSize: number) {
+  return mode === 1 ? 16 : mode === 2 ? pageSize : 1;
+}
+
 function zoomFromWheel(node: HTMLElement, event: WheelEvent, zoom: WebZoomActions["zoom"], shortcuts: ReaderShortcuts) {
   if (!matchesModifier(event, shortcuts, "wheelZoom")) return false;
   event.preventDefault();
   event.stopPropagation();
-  const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? node.clientHeight : 1;
-  const delta = Math.max(-160, Math.min(160, event.deltaY * units));
+  const delta = Math.max(-160, Math.min(160, event.deltaY * wheelUnits(event.deltaMode, node.clientHeight)));
   if (delta) zoom(Math.exp(-delta / 500), viewportPoint(node, event));
   return true;
 }
@@ -149,18 +153,21 @@ function bindReaderZoomKeys(node: HTMLElement, actions: WebZoomActions, shortcut
   }, { capture: true, signal });
 }
 
-const scrollKeys = { panLeft: { x: -48, y: 0 }, panRight: { x: 48, y: 0 },
-  panUp: { x: 0, y: -48 }, panDown: { x: 0, y: 48 } };
+const scrollKeyDeltas: Record<"panLeft" | "panRight" | "panUp" | "panDown", Point> = {
+  panLeft: { x: -48, y: 0 }, panRight: { x: 48, y: 0 },
+  panUp: { x: 0, y: -48 }, panDown: { x: 0, y: 48 },
+};
+const scrollActions = ["panLeft", "panRight", "panUp", "panDown", "scrollPageUp", "scrollPageDown"] as const;
 
 function bindReaderScrollKeys(node: HTMLElement, scroll: (delta: Point) => void, shortcuts: () => ReaderShortcuts, signal: AbortSignal) {
   node.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.isComposing || event.target !== node) return;
     const keys = shortcuts();
-    const deltas = { ...scrollKeys, scrollPageUp: { x: 0, y: -node.clientHeight * 0.9 },
-      scrollPageDown: { x: 0, y: node.clientHeight * 0.9 } };
-    const action = (Object.keys(deltas) as (keyof typeof deltas)[]).find((key) => matchesShortcut(event, keys, key));
+    const action = scrollActions.find((key) => matchesShortcut(event, keys, key));
     if (!action) return;
-    scroll(deltas[action]);
+    scroll(action === "scrollPageUp" ? { x: 0, y: -node.clientHeight * 0.9 }
+      : action === "scrollPageDown" ? { x: 0, y: node.clientHeight * 0.9 }
+        : scrollKeyDeltas[action]);
     event.preventDefault();
     event.stopPropagation();
   }, { signal });
@@ -244,8 +251,8 @@ export function bindWorksheetGrid(node: unknown, actions: {
       !event.target.closest('[data-testid^="omni-worksheet-frozen-"]')) return;
     const before = { x: horizontal.scrollLeft, y: vertical.scrollTop };
     const shift = event.shiftKey && !event.deltaX;
-    const stepX = event.deltaMode === 2 ? horizontal.clientWidth : event.deltaMode === 1 ? 16 : 1;
-    const stepY = event.deltaMode === 2 ? vertical.clientHeight : event.deltaMode === 1 ? 16 : 1;
+    const stepX = wheelUnits(event.deltaMode, horizontal.clientWidth);
+    const stepY = wheelUnits(event.deltaMode, vertical.clientHeight);
     horizontal.scrollLeft += (shift ? event.deltaY : event.deltaX) * stepX;
     if (!shift) vertical.scrollTop += event.deltaY * stepY;
     if (horizontal.scrollLeft !== before.x || vertical.scrollTop !== before.y) event.preventDefault();
@@ -433,7 +440,7 @@ export function bindWebGestures(node: unknown, actions: {
   surface.addEventListener("wheel", (event) => {
     if (zoomFromWheel(surface, event, actions.zoom, actions.shortcuts()) || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
-    const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? surface.clientHeight : 1;
+    const units = wheelUnits(event.deltaMode, surface.clientHeight);
     actions.scroll({ x: event.deltaX * units, y: event.deltaY * units });
   }, { ...options, passive: false });
   if (actions.selectedText) surface.addEventListener("copy", (event) => {
